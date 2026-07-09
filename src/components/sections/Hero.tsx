@@ -1,0 +1,122 @@
+"use client";
+
+import { motion } from "motion/react";
+import { ArrowRight, Sparkles, Download, MapPin } from "lucide-react";
+import { profile, socials } from "@/lib/data";
+import { staggerContainer, fadeUp } from "@/lib/motion";
+
+export function Hero() {
+  return (
+    <section
+      id="home"
+      className="relative flex min-h-svh items-center overflow-hidden pt-28"
+    >
+      {/* Ambient background */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-grid" />
+        <div className="animate-aurora absolute -left-40 top-0 size-[38rem] rounded-full bg-brand-1/25 blur-[110px]" />
+        <div className="animate-float absolute -right-32 top-24 size-[34rem] rounded-full bg-brand-3/20 blur-[120px]" />
+        <div className="animate-aurora absolute bottom-0 left-1/3 size-[30rem] rounded-full bg-brand-4/20 blur-[120px]" />
+      </div>
+
+      <motion.div
+        variants={staggerContainer(0.12, 0.1)}
+        initial="hidden"
+        animate="show"
+        className="container-page flex flex-col items-center text-center"
+      >
+        <motion.a
+          variants={fadeUp}
+          href={profile.available ? "#contact" : undefined}
+          className="glass group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
+        >
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+          </span>
+          {profile.available ? "Available for new projects" : "Currently building"}
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+        </motion.a>
+
+        <motion.h1
+          variants={fadeUp}
+          className="mt-8 max-w-4xl text-balance text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl"
+        >
+          Hi, I&apos;m <span className="text-gradient">{profile.firstName}</span>
+          <br />
+          <span className="shine-text">{profile.role}</span>
+        </motion.h1>
+
+        <motion.p
+          variants={fadeUp}
+          className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted sm:text-xl"
+        >
+          {profile.headline}
+        </motion.p>
+
+        <motion.div
+          variants={fadeUp}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted"
+        >
+          <MapPin className="size-4 text-brand-2" />
+          {profile.location}
+        </motion.div>
+
+        {/* CTAs */}
+        <motion.div
+          variants={fadeUp}
+          className="mt-9 flex flex-col items-center gap-3 sm:flex-row"
+        >
+          <a
+            href="#projects"
+            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-7 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            <Sparkles className="size-4" />
+            View my work
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </a>
+          <a
+            href={profile.resumeUrl}
+            download
+            className="glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            <Download className="size-4" />
+            Download CV
+          </a>
+        </motion.div>
+
+        {/* Socials */}
+        <motion.div variants={fadeUp} className="mt-10 flex items-center gap-3">
+          {socials.map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.label}
+              className="glass grid size-11 place-items-center rounded-full text-muted transition-all duration-300 hover:-translate-y-1 hover:text-foreground"
+            >
+              <s.icon className="size-5" />
+            </a>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Scroll cue */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 sm:block"
+      >
+        <div className="grid h-10 w-6 place-items-start justify-center rounded-full border border-border p-1.5">
+          <motion.span
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            className="size-1.5 rounded-full bg-muted"
+          />
+        </div>
+      </motion.div>
+    </section>
+  );
+}

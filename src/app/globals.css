@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode (next-themes toggles .dark on <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------- *
+ *  Design tokens
+ * ---------------------------------------------------------------- */
+:root {
+  --background: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f0f7;
+  --foreground: #0e0e14;
+  --muted: #5b5b6b;
+  --border: rgba(15, 15, 30, 0.08);
+  --ring: rgba(99, 102, 241, 0.5);
+
+  --brand-1: #6366f1; /* indigo  */
+  --brand-2: #a855f7; /* violet  */
+  --brand-3: #ec4899; /* pink    */
+  --brand-4: #06b6d4; /* cyan    */
+
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --shadow-color: 220 40% 45%;
+}
+
+.dark {
+  --background: #06060a;
+  --surface: #0e0e16;
+  --surface-2: #14141f;
+  --foreground: #f3f3f8;
+  --muted: #9a9aae;
+  --border: rgba(255, 255, 255, 0.08);
+  --ring: rgba(129, 140, 248, 0.55);
+
+  --glass-bg: rgba(20, 20, 31, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --shadow-color: 250 60% 3%;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand-1: var(--brand-1);
+  --color-brand-2: var(--brand-2);
+  --color-brand-3: var(--brand-3);
+  --color-brand-4: var(--brand-4);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --shadow-glow: 0 0 0 1px var(--border), 0 20px 60px -20px hsl(var(--shadow-color) / 0.35);
+}
+
+/* ---------------------------------------------------------------- *
+ *  Base
+ * ---------------------------------------------------------------- */
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  font-feature-settings: "ss01", "cv01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand-2) 35%, transparent);
+  color: var(--foreground);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted) 40%, transparent);
+  border-radius: 999px;
+  border: 2px solid var(--background);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--brand-2) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ *  Reusable utilities
+ * ---------------------------------------------------------------- */
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .text-gradient {
+    background: linear-gradient(
+      110deg,
+      var(--brand-1),
+      var(--brand-2) 40%,
+      var(--brand-3) 70%,
+      var(--brand-4)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--glass-border);
+  }
+
+  /* Gradient border card */
+  .card-glow {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+  .card-glow:hover {
+    border-color: color-mix(in oklab, var(--brand-2) 40%, var(--border));
+    box-shadow: var(--shadow-glow);
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--muted) 12%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--muted) 12%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 3.5rem 3.5rem;
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 60% at 50% 0%, #000 30%, transparent 75%);
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ *  Keyframe animations
+ * ---------------------------------------------------------------- */
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-24px) scale(1.04); }
+}
+@keyframes aurora {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(6%, -8%) rotate(60deg); }
+  66% { transform: translate(-6%, 6%) rotate(150deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+@keyframes shine {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-float { animation: float 9s ease-in-out infinite; }
+.animate-aurora { animation: aurora 24s linear infinite; }
+.animate-marquee { animation: marquee var(--marquee-duration, 40s) linear infinite; }
+
+.shine-text {
+  background: linear-gradient(
+    100deg,
+    var(--muted) 0%,
+    var(--foreground) 45%,
+    var(--foreground) 55%,
+    var(--muted) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
