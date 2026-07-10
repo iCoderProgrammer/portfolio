@@ -204,6 +204,23 @@ body {
 .animate-aurora { animation: aurora 24s linear infinite; }
 .animate-marquee { animation: marquee var(--marquee-duration, 40s) linear infinite; }
 
+/* On phones, continuously recompositing large blurred layers is costly on a
+   throttled GPU/CPU. Freeze the ambient blob animations — they stay as static
+   gradients, so the look is preserved while paint work drops to near zero. */
+@media (max-width: 767px) {
+  .animate-float,
+  .animate-aurora,
+  .shine-text {
+    animation: none;
+  }
+  /* Paint the hero heading immediately (overrides Motion's initial inline
+     transform) so it isn't hidden behind the reveal — big LCP win on mobile.
+     The reveal still plays on desktop. */
+  .hero-word {
+    transform: none !important;
+  }
+}
+
 .shine-text {
   background: linear-gradient(
     100deg,

@@ -10,7 +10,7 @@ import { Magnetic } from "@/components/ui/Magnetic";
 function Word({ children, className }: { children: string; className?: string }) {
   return (
     <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-      <motion.span variants={wordUp} className={`inline-block ${className ?? ""}`}>
+      <motion.span variants={wordUp} className={`hero-word inline-block ${className ?? ""}`}>
         {children}
       </motion.span>
     </span>
@@ -26,9 +26,9 @@ export function Hero() {
       {/* Ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-grid" />
-        <div className="animate-aurora absolute -left-40 top-0 size-[38rem] rounded-full bg-brand-1/25 blur-[110px]" />
-        <div className="animate-float absolute -right-32 top-24 size-[34rem] rounded-full bg-brand-3/20 blur-[120px]" />
-        <div className="animate-aurora absolute bottom-0 left-1/3 size-[30rem] rounded-full bg-brand-4/20 blur-[120px]" />
+        <div className="animate-aurora absolute -left-40 top-0 size-[24rem] rounded-full bg-brand-1/25 blur-[60px] sm:size-[38rem] sm:blur-[110px]" />
+        <div className="animate-float absolute -right-32 top-24 size-[22rem] rounded-full bg-brand-3/20 blur-[60px] sm:size-[34rem] sm:blur-[120px]" />
+        <div className="animate-aurora absolute bottom-0 left-1/3 hidden size-[30rem] rounded-full bg-brand-4/20 blur-[120px] sm:block" />
       </div>
 
       <motion.div
@@ -54,7 +54,7 @@ export function Hero() {
         </motion.a>
 
         <motion.h1
-          variants={staggerContainer(0.08, 0.05)}
+          variants={staggerContainer(0.05, 0)}
           className="mt-8 max-w-4xl text-balance text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl"
         >
           <span className="flex flex-wrap justify-center gap-x-[0.28em]">

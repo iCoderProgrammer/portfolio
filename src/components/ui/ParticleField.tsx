@@ -25,6 +25,12 @@ export function ParticleField() {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    // On phones/touch the per-frame full-screen repaint dominates the
+    // throttled main thread — render one elegant static frame instead.
+    const isMobile =
+      window.matchMedia("(max-width: 767px)").matches ||
+      window.matchMedia("(pointer: coarse)").matches;
+    const staticOnly = reduceMotion || isMobile;
 
     // Brand palette (indigo / violet / cyan) used for particle glow.
     const colors = [
@@ -66,7 +72,7 @@ export function ParticleField() {
     }
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -163,7 +169,7 @@ export function ParticleField() {
     // Pause when the tab is hidden — no wasted CPU/GPU.
     function onVisibility() {
       if (document.hidden) stop();
-      else if (!reduceMotion) start();
+      else if (!staticOnly) start();
     }
 
     const onMove = (e: PointerEvent) => {
@@ -177,16 +183,31 @@ export function ParticleField() {
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(resize, 150);
+      resizeTimer = window.setTimeout(() => {
+        resize();
+        if (staticOnly) draw(); // repaint the single frame at the new size
+      }, 150);
     };
 
     resize();
 
-    if (reduceMotion) {
-      // Static single frame — elegant, zero animation.
+    // Defer starting the animation loop until the main thread is idle, so it
+    // never competes with hydration / LCP on first load.
+    type IdleWin = Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+    };
+    let idleId = 0;
+    const startWhenIdle = () => {
+      const w = window as IdleWin;
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(start, { timeout: 800 });
+      else idleId = window.setTimeout(start, 400);
+    };
+
+    if (staticOnly) {
+      // Static single frame — elegant, zero per-frame cost.
       draw();
     } else {
-      start();
+      startWhenIdle();
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerleave", onLeave);
       document.addEventListener("visibilitychange", onVisibility);
@@ -195,6 +216,7 @@ export function ParticleField() {
 
     return () => {
       stop();
+      window.clearTimeout(idleId);
       window.clearTimeout(resizeTimer);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);

@@ -210,7 +210,7 @@ export function Skills() {
       {/* ambient glow */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-24 -z-10 size-[36rem] -translate-x-1/2 rounded-full bg-brand-2/10 blur-[130px]"
+        className="pointer-events-none absolute left-1/2 top-24 -z-10 size-[22rem] -translate-x-1/2 rounded-full bg-brand-2/10 blur-[70px] sm:size-[36rem] sm:blur-[130px]"
       />
 
       <SectionHeading
