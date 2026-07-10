@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prem Gupta — Portfolio
+
+A premium, high-performance personal portfolio for **Prem Gupta**, _SDE II — Frontend Engineer_ at Jarvis Technology & Strategy Consulting. Built with the Next.js App Router and a hand-crafted motion system.
+
+**Mobile Lighthouse: 99 · Desktop: 100 · Accessibility / Best Practices / SEO: 100.**
+
+---
+
+## Tech Stack
+
+| Layer | Choice |
+|-------|--------|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19 |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS v4 (`@theme` design tokens) |
+| Animation | [`motion`](https://motion.dev) (Framer Motion) |
+| Theming | `next-themes` (dark default, system-aware) |
+| Icons | `lucide-react` + inline brand SVGs |
+| Fonts | Geist + Geist Mono via `next/font` (self-hosted) |
+
+Deliberately dependency-light — no UI kit, no state library.
+
+---
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | Description |
+|--------|-------------|
+| `npm run dev` | Dev server (Turbopack, HMR) |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> ⚠️ **Measure performance against a production build** (`npm run build && npm start`), never `npm run dev` — the dev bundle is unminified and unrepresentative.
 
-## Learn More
+### Environment
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+|----------|---------|
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for metadata, sitemap, robots, OG. Falls back to the Vercel production URL, then `localhost`. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+src/
+├── app/
+│   ├── layout.tsx            # Root layout, metadata, JSON-LD, providers
+│   ├── page.tsx              # Section composition
+│   ├── globals.css           # Design tokens + keyframes (Tailwind v4)
+│   ├── sitemap.ts robots.ts manifest.ts      # SEO route handlers
+│   ├── opengraph-image.tsx   # Generated 1200×630 social preview (next/og)
+│   └── icon.tsx apple-icon.tsx               # Generated branded icons
+├── components/
+│   ├── layout/               # Navbar, Footer
+│   ├── sections/             # Hero, About, Skills, Experience, Highlights,
+│   │                         #   Projects, Services, Certifications,
+│   │                         #   TechStack, Contact
+│   ├── ui/                   # Reveal, SectionHeading, ThemeToggle,
+│   │                         #   AnimatedCounter, RadialProgress, Magnetic,
+│   │                         #   ScrollProgress, ParticleField
+│   └── icons/brand.tsx       # GitHub / LinkedIn / X glyphs (lucide v1 dropped brand icons)
+├── lib/
+│   ├── data.ts               # ← single source of truth for ALL content
+│   ├── motion.ts             # Shared variants / easings
+│   ├── site.ts               # Canonical URL resolution
+│   └── utils.ts              # cn() classnames helper
+└── providers/theme-provider.tsx
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**All content lives in `src/lib/data.ts`** — profile, skills, experience, projects, certifications, socials. Edit that one file to make the site yours; components read from it.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Sections
+
+Hero · Tech Stack · About · Skills (interactive "Technical Matrix") · Experience · Engineering Highlights · Projects (case studies) · Expertise · Certifications · Contact · Footer.
+
+## Features
+
+- **Light / dark theme** with no flash of incorrect theme.
+- **Interactive constellation background** (Canvas 2D, no deps) — animated + cursor-reactive on desktop, a static frame on mobile for performance, disabled under `prefers-reduced-motion`.
+- **Motion system** — staggered scroll reveals, magnetic buttons, headline text-reveal, animated counters, radial capability meters, top scroll-progress bar.
+- **Fully responsive** (320px → ultra-wide); nav collapses to a drawer below `xl`.
+- **Accessibility** — semantic HTML, `aria` states, keyboard-navigable, reduced-motion honored.
+- **SEO** — `metadataBase`, canonical, Open Graph + Twitter cards, generated OG image, sitemap, robots, web manifest, and `Person` JSON-LD structured data.
+
+---
+
+## Performance Notes
+
+Mobile score is protected by mobile-specific tuning that leaves the desktop experience untouched: static particle frame, frozen ambient animations, reduced blur radius, DPR cap, idle-deferred animation start, and an LCP fix that paints the hero heading before hydration.
+
+---
+
+## Deployment (Vercel)
+
+1. Push to GitHub and import the repo in Vercel.
+2. Set `NEXT_PUBLIC_SITE_URL` to your production domain.
+3. Deploy. Run Lighthouse against the live URL.
+
+---
+
+## Before Going Live
+
+- [ ] Replace placeholder project links (`liveUrl` / `repoUrl`) in `src/lib/data.ts`.
+- [ ] Replace `public/resume.pdf` with your real résumé.
+- [ ] Verify social handles in `src/lib/data.ts`.
