@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { ParticleField } from "@/components/ui/ParticleField";
 import { profile } from "@/lib/data";
 
 const geistSans = Geist({
@@ -64,12 +65,15 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full">
+      <body className="min-h-full" suppressHydrationWarning>
         <ThemeProvider>
           <ScrollProgress />
+          <ParticleField />
           <Navbar />
-          <main>{children}</main>
-          <Footer />
+          <div className="relative z-10">
+            <main>{children}</main>
+            <Footer />
+          </div>
         </ThemeProvider>
       </body>
     </html>
