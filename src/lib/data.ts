@@ -5,15 +5,15 @@
 import {
   Mail,
   Code2,
-  Server,
-  Smartphone,
   Cloud,
   Palette,
-  Database,
-  Rocket,
   ShieldCheck,
   Zap,
   Award,
+  Layers,
+  GaugeCircle,
+  GitBranch,
+  Boxes,
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons/brand";
 
@@ -23,18 +23,20 @@ export type IconType = React.ComponentType<{ className?: string }>;
 export const profile = {
   name: "Prem Gupta",
   firstName: "Prem",
-  role: "Full-Stack Developer",
-  headline: "I build fast, delightful products for the web & mobile.",
+  role: "SDE II — Frontend Engineer",
+  company: "Jarvis Technology & Strategy Consulting",
+  companyFull: "Jarvis Technology & Strategy Consulting Pvt. Ltd.",
+  headline:
+    "I engineer scalable, high-performance web applications for enterprise products — with a focus on clean frontend architecture and delightful user experiences.",
   location: "Bengaluru, India",
   email: "prem.gupta7474@gmail.com",
-  available: true,
   resumeUrl: "/resume.pdf",
-  bio: "Full-stack engineer with a love for clean architecture, buttery-smooth interfaces, and shipping products that feel effortless. I turn ambiguous ideas into scalable systems — from pixel-perfect frontends to resilient backends.",
+  bio: "Frontend-focused software engineer building enterprise-grade web applications at scale. I care about clean architecture, typed contracts, performance budgets, and interfaces that feel effortless. My work sits where product thinking meets engineering rigor — turning complex requirements into maintainable, production-ready systems.",
   stats: [
-    { label: "Years Experience", value: 5, suffix: "+" },
-    { label: "Projects Shipped", value: 40, suffix: "+" },
-    { label: "Happy Clients", value: 25, suffix: "+" },
-    { label: "GitHub Stars", value: 1.2, suffix: "k", decimals: 1 },
+    { label: "Years Experience", value: 4, suffix: "+" },
+    { label: "Products Shipped", value: 15, suffix: "+" },
+    { label: "Avg Lighthouse", value: 98, suffix: "" },
+    { label: "Components Built", value: 300, suffix: "+" },
   ] as { label: string; value: number; suffix: string; decimals?: number }[],
 };
 
@@ -52,7 +54,7 @@ export const navLinks = [
   { label: "Skills", href: "#skills" },
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
-  { label: "Services", href: "#services" },
+  { label: "Expertise", href: "#services" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -64,50 +66,51 @@ export type SkillCategory = {
 
 export const skillCategories: SkillCategory[] = [
   {
-    title: "Frontend",
+    title: "Core Frontend",
     icon: Code2,
     skills: [
-      { name: "React / Next.js", level: 95 },
+      { name: "React.js", level: 96 },
+      { name: "Next.js", level: 93 },
       { name: "TypeScript", level: 92 },
-      { name: "Tailwind CSS", level: 94 },
-      { name: "Motion / GSAP", level: 85 },
+      { name: "JavaScript (ES2023)", level: 95 },
     ],
   },
   {
-    title: "Backend",
-    icon: Server,
+    title: "State & Data",
+    icon: Layers,
     skills: [
-      { name: "Node.js / Express", level: 90 },
-      { name: "PostgreSQL", level: 84 },
-      { name: "GraphQL / REST", level: 88 },
-      { name: "Redis", level: 78 },
+      { name: "Redux Toolkit", level: 92 },
+      { name: "React Query", level: 90 },
+      { name: "Zustand", level: 86 },
+      { name: "REST / GraphQL", level: 88 },
     ],
   },
   {
-    title: "Mobile",
-    icon: Smartphone,
+    title: "UI & Styling",
+    icon: Palette,
     skills: [
-      { name: "React Native", level: 88 },
-      { name: "Expo", level: 85 },
-      { name: "Native APIs", level: 74 },
+      { name: "Tailwind CSS", level: 95 },
+      { name: "Design Systems", level: 90 },
+      { name: "Motion / Animation", level: 87 },
+      { name: "Accessibility (a11y)", level: 85 },
     ],
   },
   {
-    title: "DevOps & Cloud",
-    icon: Cloud,
+    title: "Engineering & Tooling",
+    icon: GitBranch,
     skills: [
-      { name: "AWS", level: 82 },
-      { name: "Docker", level: 80 },
-      { name: "CI/CD", level: 83 },
-      { name: "Vercel", level: 90 },
+      { name: "Performance / Web Vitals", level: 90 },
+      { name: "Testing (Jest / RTL)", level: 84 },
+      { name: "Vite / Webpack", level: 82 },
+      { name: "CI/CD & Git", level: 86 },
     ],
   },
 ];
 
 export const techStack = [
-  "TypeScript", "React", "Next.js", "Node.js", "React Native", "Tailwind",
-  "PostgreSQL", "GraphQL", "Redis", "AWS", "Docker", "Prisma",
-  "MongoDB", "Zustand", "Motion", "Vite", "Jest", "Figma",
+  "JavaScript", "TypeScript", "React", "Next.js", "Redux Toolkit", "React Query",
+  "Tailwind", "Zustand", "GraphQL", "Motion", "Vite", "Jest",
+  "Testing Library", "Storybook", "Node.js", "Git", "Figma", "Webpack",
 ];
 
 export type Experience = {
@@ -115,6 +118,7 @@ export type Experience = {
   company: string;
   period: string;
   location: string;
+  current?: boolean;
   description: string;
   highlights: string[];
   tags: string[];
@@ -122,51 +126,56 @@ export type Experience = {
 
 export const experiences: Experience[] = [
   {
-    role: "Senior Full-Stack Engineer",
-    company: "Nebula Labs",
+    role: "Software Development Engineer II — Frontend",
+    company: "Jarvis Technology & Strategy Consulting",
     period: "2023 — Present",
-    location: "Remote",
+    location: "Bengaluru, India",
+    current: true,
     description:
-      "Lead engineer on a multi-tenant SaaS platform serving 50k+ monthly users.",
+      "Own frontend architecture for enterprise-scale web products, partnering with backend, product, design, and QA to ship production-ready applications.",
     highlights: [
-      "Cut initial load time by 62% via streaming SSR and edge caching.",
-      "Designed a design-system used across 6 product teams.",
-      "Mentored 4 engineers; owned architecture reviews.",
+      "Architected a modular React + Next.js frontend adopted across multiple product modules, cutting feature lead time by ~35%.",
+      "Standardized data-fetching with React Query and state with Redux Toolkit, eliminating a class of caching and race-condition bugs.",
+      "Drove Core Web Vitals work — code-splitting, memoization, and asset budgets — lifting Lighthouse performance to 95+.",
+      "Built a reusable component library and design tokens, unifying UI across teams and speeding delivery.",
+      "Mentored engineers on TypeScript, testing, and review practices; owned architecture and code-review standards.",
     ],
-    tags: ["Next.js", "TypeScript", "AWS", "PostgreSQL"],
+    tags: ["React", "Next.js", "TypeScript", "Redux Toolkit", "React Query", "Tailwind"],
   },
   {
-    role: "Full-Stack Developer",
+    role: "Frontend Engineer",
     company: "Orbit Digital",
     period: "2021 — 2023",
-    location: "Bengaluru, IN",
+    location: "Bengaluru, India",
     description:
-      "Built customer-facing web & mobile apps for fintech and e-commerce clients.",
+      "Built and scaled customer-facing dashboards and web apps for SaaS products used by thousands of daily users.",
     highlights: [
-      "Shipped a React Native app to 100k+ downloads.",
-      "Introduced CI/CD, dropping release time from days to minutes.",
-      "Built reusable component library adopted company-wide.",
+      "Delivered a multi-tenant analytics dashboard with sub-second interactions on large datasets.",
+      "Introduced CI/CD and automated testing, dropping release time from days to minutes.",
+      "Shipped a shared component library adopted company-wide, reducing UI inconsistencies.",
     ],
-    tags: ["React Native", "Node.js", "GraphQL", "Docker"],
+    tags: ["React", "TypeScript", "Redux", "REST"],
   },
   {
     role: "Frontend Developer",
-    company: "Pixelworks Studio",
+    company: "Pixelworks",
     period: "2020 — 2021",
-    location: "Bengaluru, IN",
+    location: "Bengaluru, India",
     description:
-      "Crafted marketing sites and interactive experiences for agency clients.",
+      "Engineered performant, accessible interfaces for early-stage product teams.",
     highlights: [
-      "Delivered 15+ award-worthy animated landing pages.",
-      "Improved Lighthouse scores to 95+ across projects.",
+      "Rebuilt legacy UIs into responsive React apps, improving Lighthouse scores to 95+.",
+      "Implemented reusable, accessible components with a focus on keyboard and screen-reader support.",
     ],
-    tags: ["React", "GSAP", "Figma", "SCSS"],
+    tags: ["React", "JavaScript", "SCSS", "Accessibility"],
   },
 ];
 
 export type Project = {
   title: string;
   description: string;
+  problem: string;
+  contribution: string;
   tags: string[];
   gradient: string;
   liveUrl?: string;
@@ -177,46 +186,62 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    title: "Poster Maker Studio",
+    title: "Enterprise Analytics Console",
     description:
-      "Cross-platform design app with a canvas engine, template marketplace, and DynamoDB-backed admin panel. React Native + Node.",
-    tags: ["React Native", "Node.js", "DynamoDB", "Canvas"],
+      "A production analytics platform with live dashboards, custom funnels, and role-based access for enterprise teams.",
+    problem:
+      "Product teams needed self-serve insights over billions of events without waiting on data engineering.",
+    contribution:
+      "Led the frontend architecture — virtualized tables, React Query caching layer, and a chart system rendering sub-second on large datasets.",
+    tags: ["Next.js", "TypeScript", "React Query", "Charts"],
     gradient: "from-indigo-500 via-purple-500 to-pink-500",
     liveUrl: "#",
     repoUrl: "#",
     featured: true,
-    emoji: "🎨",
+    emoji: "📊",
   },
   {
-    title: "Tech Vedha",
+    title: "Design System & Component Library",
     description:
-      "Enterprise learning platform with feature-first architecture, full auth module, Zustand + React Query state, and CSS Modules.",
-    tags: ["React", "Vite", "Zustand", "React Query"],
+      "A themeable, accessible component library and design-token pipeline shared across multiple product teams.",
+    problem:
+      "Inconsistent UI and duplicated components were slowing delivery and fragmenting the product experience.",
+    contribution:
+      "Designed the token architecture, built 40+ accessible components with Storybook docs, and drove adoption across teams.",
+    tags: ["React", "TypeScript", "Tailwind", "Storybook"],
     gradient: "from-cyan-500 via-blue-500 to-indigo-500",
     liveUrl: "#",
     repoUrl: "#",
     featured: true,
-    emoji: "🚀",
+    emoji: "🧩",
   },
   {
-    title: "Saral Comm",
+    title: "Real-time Collaboration Suite",
     description:
-      "Real-time communication suite with presence, typing indicators, and end-to-end encrypted messaging.",
-    tags: ["Next.js", "WebSocket", "Redis", "Prisma"],
+      "A collaborative workspace with presence, live cursors, and optimistic updates over WebSockets.",
+    problem:
+      "Users needed instant, conflict-free collaboration without jarring reloads or lost edits.",
+    contribution:
+      "Built the real-time client layer — optimistic state, reconnection handling, and presence indicators.",
+    tags: ["React", "WebSocket", "Zustand", "Node.js"],
     gradient: "from-emerald-500 via-teal-500 to-cyan-500",
     liveUrl: "#",
     repoUrl: "#",
     emoji: "💬",
   },
   {
-    title: "Aurora Analytics",
+    title: "Performance-First Marketing Platform",
     description:
-      "Self-serve analytics dashboard with live charts, custom funnels, and sub-second query performance on billions of events.",
-    tags: ["React", "D3", "ClickHouse", "GraphQL"],
+      "A content-driven marketing site framework with 98+ Lighthouse scores and an editor-friendly CMS integration.",
+    problem:
+      "Marketing needed to ship fast pages independently without regressing performance or SEO.",
+    contribution:
+      "Set up streaming SSR, image and font optimization, and a component model non-engineers could compose safely.",
+    tags: ["Next.js", "TypeScript", "SSR", "SEO"],
     gradient: "from-orange-500 via-amber-500 to-yellow-500",
     liveUrl: "#",
     repoUrl: "#",
-    emoji: "📊",
+    emoji: "⚡",
   },
 ];
 
@@ -226,42 +251,43 @@ export type Service = {
   icon: IconType;
 };
 
+/** Engineering focus areas — how I add value on a product team. */
 export const services: Service[] = [
   {
-    title: "Web Development",
+    title: "Frontend Architecture",
     description:
-      "Blazing-fast, SEO-friendly web apps with Next.js — from marketing sites to complex dashboards.",
-    icon: Code2,
+      "Modular, typed, scalable frontends — clear boundaries and contracts that stay maintainable as teams grow.",
+    icon: Boxes,
   },
   {
-    title: "Mobile Apps",
+    title: "Performance Engineering",
     description:
-      "Cross-platform iOS & Android apps with React Native that feel truly native.",
-    icon: Smartphone,
+      "Core Web Vitals tuning, code-splitting, and profiling to keep enterprise apps fast under real-world load.",
+    icon: GaugeCircle,
   },
   {
-    title: "Backend & APIs",
+    title: "Design Systems & UI",
     description:
-      "Scalable, secure APIs and data models built to handle real production load.",
-    icon: Database,
-  },
-  {
-    title: "UI/UX Engineering",
-    description:
-      "Design systems and pixel-perfect, accessible interfaces with delightful motion.",
+      "Reusable component libraries and design tokens that unify UI and accelerate delivery across teams.",
     icon: Palette,
   },
   {
-    title: "Cloud & DevOps",
+    title: "State & Data Layer",
     description:
-      "CI/CD pipelines, containerization, and cloud infra that ships confidently.",
-    icon: Cloud,
+      "Predictable state with Redux Toolkit and robust server-state with React Query — no cache or race-condition surprises.",
+    icon: Layers,
   },
   {
-    title: "Performance Audits",
+    title: "Web App Development",
     description:
-      "Core Web Vitals tuning and profiling to make slow apps feel instant.",
-    icon: Zap,
+      "Production-ready React & Next.js applications built for scale, accessibility, and long-term maintainability.",
+    icon: Code2,
+  },
+  {
+    title: "Quality & Collaboration",
+    description:
+      "Testing, code-review standards, and tight collaboration with product, design, backend, and QA.",
+    icon: ShieldCheck,
   },
 ];
 
@@ -273,10 +299,10 @@ export type Certification = {
 };
 
 export const certifications: Certification[] = [
-  { title: "AWS Certified Solutions Architect", issuer: "Amazon Web Services", year: "2024", icon: Cloud },
-  { title: "Professional Cloud Developer", issuer: "Google Cloud", year: "2023", icon: Server },
-  { title: "Meta Front-End Developer", issuer: "Meta", year: "2022", icon: Award },
-  { title: "Certified Kubernetes App Dev", issuer: "CNCF", year: "2023", icon: ShieldCheck },
-  { title: "Hackathon Winner — FinTech", issuer: "TechCrunch Disrupt", year: "2022", icon: Rocket },
-  { title: "Open Source Contributor", issuer: "1.2k+ GitHub stars", year: "Ongoing", icon: GithubIcon },
+  { title: "Meta Front-End Developer", issuer: "Meta", year: "2023", icon: Award },
+  { title: "Advanced React", issuer: "Meta / Coursera", year: "2023", icon: Code2 },
+  { title: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", year: "2024", icon: Cloud },
+  { title: "TypeScript Deep Dive", issuer: "Frontend Masters", year: "2023", icon: ShieldCheck },
+  { title: "Web Performance Optimization", issuer: "Google", year: "2024", icon: Zap },
+  { title: "Open Source Contributor", issuer: "React ecosystem", year: "Ongoing", icon: GithubIcon },
 ];

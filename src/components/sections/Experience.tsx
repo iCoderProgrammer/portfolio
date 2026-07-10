@@ -11,8 +11,8 @@ export function Experience() {
     <section id="experience" className="container-page scroll-mt-24 py-24 sm:py-32">
       <SectionHeading
         eyebrow="Experience"
-        title="Where I've worked"
-        lead="Five years turning briefs into shipped, scaled, and maintained products."
+        title="Engineering journey"
+        lead="Four years shipping and scaling production frontends — with measurable impact on performance, delivery speed, and product quality."
       />
 
       <div className="relative mx-auto mt-14 max-w-3xl">
@@ -35,7 +35,10 @@ export function Experience() {
             >
               {/* Node */}
               <span className="absolute left-0 top-1 grid size-9 place-items-center rounded-full bg-surface ring-4 ring-background sm:size-11">
-                <span className="grid size-full place-items-center rounded-full bg-gradient-to-br from-brand-1/15 to-brand-3/15 text-brand-2 ring-1 ring-inset ring-border">
+                {exp.current && (
+                  <span className="absolute inset-0 animate-ping rounded-full bg-brand-2/30" />
+                )}
+                <span className="relative grid size-full place-items-center rounded-full bg-gradient-to-br from-brand-1/15 to-brand-3/15 text-brand-2 ring-1 ring-inset ring-border">
                   <Briefcase className="size-4" />
                 </span>
               </span>
@@ -46,7 +49,19 @@ export function Experience() {
                     <h3 className="text-lg font-semibold">{exp.role}</h3>
                     <p className="text-sm font-medium text-brand-2">{exp.company}</p>
                   </div>
-                  <span className="glass rounded-full px-3 py-1 text-xs font-medium text-muted">
+                  <span
+                    className={
+                      exp.current
+                        ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-500 ring-1 ring-inset ring-emerald-500/25"
+                        : "glass rounded-full px-3 py-1 text-xs font-medium text-muted"
+                    }
+                  >
+                    {exp.current && (
+                      <span className="relative flex size-1.5">
+                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                      </span>
+                    )}
                     {exp.period}
                   </span>
                 </div>

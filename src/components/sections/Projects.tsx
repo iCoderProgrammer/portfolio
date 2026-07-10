@@ -90,6 +90,26 @@ function ProjectCard({ project }: { project: Project }) {
           {project.description}
         </p>
 
+        {/* Case-study detail */}
+        <dl className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-2">
+              Problem
+            </dt>
+            <dd className="mt-1 text-sm leading-relaxed text-muted">
+              {project.problem}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-2">
+              My contribution
+            </dt>
+            <dd className="mt-1 text-sm leading-relaxed text-muted">
+              {project.contribution}
+            </dd>
+          </div>
+        </dl>
+
         <div className="mt-4 flex flex-wrap gap-1.5">
           {project.tags.map((t) => (
             <span
@@ -122,8 +142,8 @@ export function Projects() {
     <section id="projects" className="container-page scroll-mt-24 py-24 sm:py-32">
       <SectionHeading
         eyebrow="Projects"
-        title="Selected work"
-        lead="A few builds I'm proud of — from design tools to real-time platforms."
+        title="Engineering case studies"
+        lead="Production systems and platforms I've architected — the problem, my contribution, and the stack behind each."
       />
 
       <RevealGroup className="mt-14 grid gap-4 md:grid-cols-2">

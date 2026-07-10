@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowRight, Sparkles, Download, MapPin } from "lucide-react";
+import { ArrowRight, FileText, MapPin, FolderGit2, Briefcase } from "lucide-react";
 import { profile, socials } from "@/lib/data";
 import { staggerContainer, fadeUp } from "@/lib/motion";
 
@@ -27,24 +27,27 @@ export function Hero() {
       >
         <motion.a
           variants={fadeUp}
-          href={profile.available ? "#contact" : undefined}
-          className="glass group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
+          href="#experience"
+          className="glass group inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm font-medium"
         >
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-1 to-brand-2 px-2.5 py-1 text-xs font-semibold text-white">
+            <Briefcase className="size-3.5" />
+            SDE II
           </span>
-          {profile.available ? "Available for new projects" : "Currently building"}
-          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          <span className="text-muted">
+            Frontend Engineer{" "}
+            <span className="text-foreground">@ {profile.company.split(" ")[0]}</span>
+          </span>
+          <ArrowRight className="size-3.5 text-muted transition-transform group-hover:translate-x-0.5" />
         </motion.a>
 
         <motion.h1
           variants={fadeUp}
           className="mt-8 max-w-4xl text-balance text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl"
         >
-          Hi, I&apos;m <span className="text-gradient">{profile.firstName}</span>
+          I&apos;m <span className="text-gradient">{profile.firstName}</span> — I build
           <br />
-          <span className="shine-text">{profile.role}</span>
+          <span className="shine-text">scalable web products.</span>
         </motion.h1>
 
         <motion.p
@@ -71,17 +74,24 @@ export function Hero() {
             href="#projects"
             className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-7 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-105 active:scale-95"
           >
-            <Sparkles className="size-4" />
-            View my work
+            <FolderGit2 className="size-4" />
+            View Projects
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </a>
+          <a
+            href="#experience"
+            className="glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            <Briefcase className="size-4" />
+            Experience
           </a>
           <a
             href={profile.resumeUrl}
             download
-            className="glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-muted transition-colors duration-300 hover:text-foreground"
           >
-            <Download className="size-4" />
-            Download CV
+            <FileText className="size-4" />
+            Résumé
           </a>
         </motion.div>
 

@@ -12,7 +12,7 @@ export function About() {
     <section id="about" className="container-page scroll-mt-24 py-24 sm:py-32">
       <SectionHeading
         eyebrow="About"
-        title="A bit about me"
+        title="Engineer, product-first"
         lead={profile.bio}
       />
 

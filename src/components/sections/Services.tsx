@@ -10,9 +10,9 @@ export function Services() {
   return (
     <section id="services" className="container-page scroll-mt-24 py-24 sm:py-32">
       <SectionHeading
-        eyebrow="Services"
-        title="How I can help"
-        lead="End-to-end product engineering — from the first wireframe to production infra."
+        eyebrow="Expertise"
+        title="How I add value"
+        lead="Where I focus on a product team — from frontend architecture to the details users feel."
       />
 
       <RevealGroup className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

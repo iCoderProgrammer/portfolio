@@ -21,8 +21,8 @@ export function Footer() {
               </span>
             </a>
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              {profile.role} based in {profile.location}. Building fast,
-              accessible, delightful software.
+              {profile.role} at {profile.company}, based in {profile.location}.
+              Building scalable, accessible, production-grade web applications.
             </p>
           </div>
 

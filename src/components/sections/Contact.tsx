@@ -29,8 +29,8 @@ export function Contact() {
     <section id="contact" className="container-page scroll-mt-24 py-24 sm:py-32">
       <SectionHeading
         eyebrow="Contact"
-        title="Let's build something"
-        lead="Have a project, a role, or just want to say hi? My inbox is always open."
+        title="Let's connect"
+        lead="Open to conversations about frontend engineering roles, technical collaboration, or interesting product challenges."
       />
 
       <div className="mx-auto mt-14 grid max-w-5xl gap-6 lg:grid-cols-5">
