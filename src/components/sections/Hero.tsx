@@ -3,7 +3,19 @@
 import { motion } from "motion/react";
 import { ArrowRight, FileText, MapPin, FolderGit2, Briefcase } from "lucide-react";
 import { profile, socials } from "@/lib/data";
-import { staggerContainer, fadeUp } from "@/lib/motion";
+import { staggerContainer, fadeUp, wordUp } from "@/lib/motion";
+import { Magnetic } from "@/components/ui/Magnetic";
+
+/** Clip-masked word that slides up as part of a staggered headline reveal. */
+function Word({ children, className }: { children: string; className?: string }) {
+  return (
+    <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+      <motion.span variants={wordUp} className={`inline-block ${className ?? ""}`}>
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
 export function Hero() {
   return (
@@ -42,12 +54,21 @@ export function Hero() {
         </motion.a>
 
         <motion.h1
-          variants={fadeUp}
+          variants={staggerContainer(0.08, 0.05)}
           className="mt-8 max-w-4xl text-balance text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl"
         >
-          I&apos;m <span className="text-gradient">{profile.firstName}</span> — I build
-          <br />
-          <span className="shine-text">scalable web products.</span>
+          <span className="flex flex-wrap justify-center gap-x-[0.28em]">
+            <Word>I&apos;m</Word>
+            <Word className="text-gradient">{profile.firstName}</Word>
+            <Word>—</Word>
+            <Word>I</Word>
+            <Word>build</Word>
+          </span>
+          <span className="mt-1 flex flex-wrap justify-center gap-x-[0.28em]">
+            <Word className="shine-text">scalable</Word>
+            <Word className="shine-text">web</Word>
+            <Word className="shine-text">products.</Word>
+          </span>
         </motion.h1>
 
         <motion.p
@@ -70,14 +91,16 @@ export function Hero() {
           variants={fadeUp}
           className="mt-9 flex flex-col items-center gap-3 sm:flex-row"
         >
-          <a
-            href="#projects"
-            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-7 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-105 active:scale-95"
-          >
-            <FolderGit2 className="size-4" />
-            View Projects
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-          </a>
+          <Magnetic className="inline-block">
+            <a
+              href="#projects"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-7 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-105 active:scale-95"
+            >
+              <FolderGit2 className="size-4" />
+              View Projects
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            </a>
+          </Magnetic>
           <a
             href="#experience"
             className="glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95"

@@ -14,6 +14,7 @@ import {
   GaugeCircle,
   GitBranch,
   Boxes,
+  LayoutDashboard,
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons/brand";
 
@@ -53,9 +54,50 @@ export const navLinks = [
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
   { label: "Experience", href: "#experience" },
+  { label: "Highlights", href: "#highlights" },
   { label: "Projects", href: "#projects" },
   { label: "Expertise", href: "#services" },
   { label: "Contact", href: "#contact" },
+];
+
+export type EngineeringHighlight = {
+  title: string;
+  body: string;
+  icon: IconType;
+};
+
+/** Professional achievements — the credibility layer for recruiters. */
+export const engineeringHighlights: EngineeringHighlight[] = [
+  {
+    title: "Enterprise Dashboards",
+    body: "Architected data-dense analytics and admin dashboards used across enterprise product modules.",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "Performance Optimization",
+    body: "Lifted Core Web Vitals to 95+ through code-splitting, memoization, and strict asset budgets.",
+    icon: GaugeCircle,
+  },
+  {
+    title: "Design Systems",
+    body: "Built 40+ accessible components and a design-token pipeline adopted across multiple teams.",
+    icon: Boxes,
+  },
+  {
+    title: "Frontend Architecture",
+    body: "Modular, typed React & Next.js foundations that cut feature lead time by roughly 35%.",
+    icon: GitBranch,
+  },
+  {
+    title: "State & Data Layer",
+    body: "Standardized Redux Toolkit and React Query, removing a class of caching and race bugs.",
+    icon: Layers,
+  },
+  {
+    title: "Engineering Standards",
+    body: "Owned code-review, testing, and TypeScript practices; mentored engineers on quality.",
+    icon: ShieldCheck,
+  },
 ];
 
 export type SkillCategory = {
@@ -176,6 +218,7 @@ export type Project = {
   description: string;
   problem: string;
   contribution: string;
+  metrics: string[];
   tags: string[];
   gradient: string;
   liveUrl?: string;
@@ -193,6 +236,7 @@ export const projects: Project[] = [
       "Product teams needed self-serve insights over billions of events without waiting on data engineering.",
     contribution:
       "Led the frontend architecture — virtualized tables, React Query caching layer, and a chart system rendering sub-second on large datasets.",
+    metrics: ["Sub-second queries", "Billions of events", "60% faster loads"],
     tags: ["Next.js", "TypeScript", "React Query", "Charts"],
     gradient: "from-indigo-500 via-purple-500 to-pink-500",
     liveUrl: "#",
@@ -208,6 +252,7 @@ export const projects: Project[] = [
       "Inconsistent UI and duplicated components were slowing delivery and fragmenting the product experience.",
     contribution:
       "Designed the token architecture, built 40+ accessible components with Storybook docs, and drove adoption across teams.",
+    metrics: ["40+ components", "WCAG AA", "Adopted by 5 teams"],
     tags: ["React", "TypeScript", "Tailwind", "Storybook"],
     gradient: "from-cyan-500 via-blue-500 to-indigo-500",
     liveUrl: "#",
@@ -223,6 +268,7 @@ export const projects: Project[] = [
       "Users needed instant, conflict-free collaboration without jarring reloads or lost edits.",
     contribution:
       "Built the real-time client layer — optimistic state, reconnection handling, and presence indicators.",
+    metrics: ["<100ms updates", "Zero lost edits", "Auto-reconnect"],
     tags: ["React", "WebSocket", "Zustand", "Node.js"],
     gradient: "from-emerald-500 via-teal-500 to-cyan-500",
     liveUrl: "#",
@@ -237,6 +283,7 @@ export const projects: Project[] = [
       "Marketing needed to ship fast pages independently without regressing performance or SEO.",
     contribution:
       "Set up streaming SSR, image and font optimization, and a component model non-engineers could compose safely.",
+    metrics: ["98+ Lighthouse", "Perfect SEO", "Editor-safe"],
     tags: ["Next.js", "TypeScript", "SSR", "SEO"],
     gradient: "from-orange-500 via-amber-500 to-yellow-500",
     liveUrl: "#",

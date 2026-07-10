@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink, TrendingUp } from "lucide-react";
 import { GithubIcon } from "@/components/icons/brand";
 import { projects, type Project } from "@/lib/data";
 import { fadeUp } from "@/lib/motion";
@@ -109,6 +109,19 @@ function ProjectCard({ project }: { project: Project }) {
             </dd>
           </div>
         </dl>
+
+        {/* Impact metrics */}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {project.metrics.map((m) => (
+            <span
+              key={m}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-2/10 px-3 py-1 text-xs font-semibold text-brand-2 ring-1 ring-inset ring-brand-2/20"
+            >
+              <TrendingUp className="size-3.5" />
+              {m}
+            </span>
+          ))}
+        </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {project.tags.map((t) => (

@@ -6,6 +6,7 @@ import { Send, Mail, MapPin, Check } from "lucide-react";
 import { profile, socials } from "@/lib/data";
 import { fadeUp, viewportOnce } from "@/lib/motion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Magnetic } from "@/components/ui/Magnetic";
 
 export function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -138,20 +139,22 @@ export function Contact() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-6 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-[1.02] active:scale-95"
-          >
-            {sent ? (
-              <>
-                <Check className="size-4" /> Opening your mail app…
-              </>
-            ) : (
-              <>
-                <Send className="size-4" /> Send message
-              </>
-            )}
-          </button>
+          <Magnetic className="mt-1 inline-block" strength={0.25}>
+            <button
+              type="submit"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-6 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-[1.02] active:scale-95"
+            >
+              {sent ? (
+                <>
+                  <Check className="size-4" /> Opening your mail app…
+                </>
+              ) : (
+                <>
+                  <Send className="size-4" /> Send message
+                </>
+              )}
+            </button>
+          </Magnetic>
         </motion.form>
       </div>
     </section>

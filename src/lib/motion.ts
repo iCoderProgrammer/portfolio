@@ -37,5 +37,11 @@ export const staggerContainer = (
   },
 });
 
+/** Single word/line sliding up from behind a clip mask (text reveal). */
+export const wordUp: Variants = {
+  hidden: { y: "115%" },
+  show: { y: 0, transition: { duration: 0.7, ease: easeOutExpo } },
+};
+
 /** Shared viewport config so sections reveal once, slightly early. */
 export const viewportOnce = { once: true, margin: "-80px" } as const;
