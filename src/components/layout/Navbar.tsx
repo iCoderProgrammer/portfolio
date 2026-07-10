@@ -69,7 +69,7 @@ export function Navbar() {
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-1 xl:flex">
           {navLinks.map((link) => {
             const isActive = active === link.href.slice(1);
             return (
@@ -111,7 +111,7 @@ export function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="glass grid size-10 place-items-center rounded-full lg:hidden"
+            className="glass grid size-10 place-items-center rounded-full xl:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -127,14 +127,14 @@ export function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
-              className="fixed inset-0 -z-10 bg-background/60 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 -z-10 bg-background/60 backdrop-blur-sm xl:hidden"
             />
             <motion.div
               initial={{ opacity: 0, y: -12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="glass container-page absolute top-20 mx-4 flex flex-col gap-1 rounded-2xl p-3 shadow-glow lg:hidden"
+              className="glass container-page absolute top-20 mx-4 flex flex-col gap-1 rounded-2xl p-3 shadow-glow xl:hidden"
               style={{ maxWidth: "calc(100% - 2rem)" }}
             >
               {navLinks.map((link) => (

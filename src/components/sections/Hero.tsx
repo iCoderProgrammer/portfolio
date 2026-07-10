@@ -40,7 +40,7 @@ export function Hero() {
         <motion.a
           variants={fadeUp}
           href="#experience"
-          className="glass group inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm font-medium"
+          className="glass group inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-2xl py-1.5 pl-2 pr-4 text-center text-[13px] font-medium sm:rounded-full sm:text-sm"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-1 to-brand-2 px-2.5 py-1 text-xs font-semibold text-white">
             <Briefcase className="size-3.5" />
@@ -50,7 +50,7 @@ export function Hero() {
             Frontend Engineer{" "}
             <span className="text-foreground">@ {profile.company.split(" ")[0]}</span>
           </span>
-          <ArrowRight className="size-3.5 text-muted transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="size-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
         </motion.a>
 
         <motion.h1
