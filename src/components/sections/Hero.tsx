@@ -21,7 +21,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-svh items-center overflow-hidden pt-28"
+      className="relative flex min-h-svh items-center overflow-hidden pt-28 pb-32"
     >
       {/* Ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -135,12 +135,13 @@ export function Hero() {
         </motion.div>
       </motion.div>
 
-      {/* Scroll cue */}
+      {/* Scroll cue — only when there's real vertical room, so it never
+          collides with the socials/CTA stack on short or zoomed viewports. */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}
-        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 sm:block"
+        className="pointer-events-none absolute bottom-8 left-1/2 hidden -translate-x-1/2 sm:block [@media(max-height:780px)]:!hidden"
       >
         <div className="grid h-10 w-6 place-items-start justify-center rounded-full border border-border p-1.5">
           <motion.span
