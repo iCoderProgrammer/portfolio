@@ -1,18 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "motion/react";
 import { Moon, Sun } from "lucide-react";
+
+// Client-only flag with no effect/setState — false on the server, true after
+// hydration — so the theme-dependent icon renders without a mismatch.
+const emptySubscribe = () => () => {};
+function useMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 /**
  * Light/dark toggle. Renders a stable placeholder until mounted to avoid
  * hydration mismatch (theme is only known on the client).
  */
 export function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const { resolvedTheme, setTheme } = useTheme();
-  useEffect(() => setMounted(true), []);
 
   const isDark = resolvedTheme === "dark";
 
