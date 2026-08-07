@@ -7,6 +7,8 @@ import { techDomains, techByName, type Tech } from "@/lib/data";
 import { fadeUp, viewportOnce } from "@/lib/motion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RadialProgress } from "@/components/ui/RadialProgress";
+import { IconTile } from "@/components/ui/IconTile";
+import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
 
 function levelLabel(level: number) {
@@ -27,17 +29,13 @@ function DomainList({
   return (
     <div className="flex flex-col gap-4">
       {techDomains.map((domain) => (
-        <motion.div
-          key={domain.title}
-          variants={fadeUp}
-          className="card-glow p-5"
-        >
+        <motion.div key={domain.title} variants={fadeUp} className="card p-5">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-1/15 to-brand-3/15 text-brand-2 ring-1 ring-inset ring-border">
-              <domain.icon className="size-[18px]" />
-            </span>
-            <h3 className="text-sm font-semibold">{domain.title}</h3>
-            <span className="ml-auto text-xs text-muted">
+            <IconTile icon={domain.icon} size="sm" />
+            <h3 className="text-sm font-semibold tracking-tight">
+              {domain.title}
+            </h3>
+            <span className="ml-auto text-xs tabular-nums text-subtle">
               {domain.techs.length}
             </span>
           </div>
@@ -54,8 +52,8 @@ function DomainList({
                   className={cn(
                     "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200",
                     active
-                      ? "bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 text-white shadow-sm shadow-brand-2/30"
-                      : "bg-surface-2 text-muted hover:text-foreground",
+                      ? "bg-gradient-to-r from-brand-1 to-brand-2 text-accent-contrast shadow-elev-1"
+                      : "bg-surface-2 text-muted hover:bg-surface-3 hover:text-foreground",
                   )}
                 >
                   {tech.name}
@@ -78,14 +76,11 @@ function DetailPanel({
   onSelect: (name: string) => void;
 }) {
   return (
-    <div
-      aria-live="polite"
-      className="card-glow relative min-h-[30rem] overflow-hidden p-7 sm:p-9"
-    >
+    <div className="panel relative min-h-[30rem] overflow-hidden p-7 sm:p-9">
       {/* ambient accent */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-24 -top-24 size-56 rounded-full bg-brand-2/10 blur-3xl"
+        className="bg-halo pointer-events-none absolute -right-32 -top-32 size-80 opacity-60"
       />
 
       <AnimatePresence mode="wait">
@@ -100,62 +95,49 @@ function DetailPanel({
           {/* Header */}
           <div className="flex items-start justify-between gap-6">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-widest text-brand-2">
-                {tech.category}
-              </span>
-              <h3 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+              <span className="eyebrow text-accent-text">{tech.category}</span>
+              <h3 className="mt-1.5 text-h3 font-semibold sm:text-4xl">
                 {tech.name}
               </h3>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-muted">
-                  <Clock className="size-3.5" />
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                <Tag>
+                  <Clock className="size-3.5" aria-hidden />
                   {tech.years}+ yrs
-                </span>
-                <span className="rounded-full bg-brand-2/12 px-3 py-1 text-xs font-semibold text-brand-2 ring-1 ring-inset ring-brand-2/20">
-                  {levelLabel(tech.level)}
-                </span>
+                </Tag>
+                <Tag tone="accent">{levelLabel(tech.level)}</Tag>
               </div>
             </div>
 
             <div className="flex flex-col items-center gap-1.5 text-center">
-              <RadialProgress
-                value={tech.level}
-                size={84}
-                from="#6366f1"
-                to="#ec4899"
-                glow="168,85,247"
-              />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
-                Capability
-              </span>
+              <RadialProgress value={tech.level} size={84} />
+              <span className="eyebrow">Capability</span>
             </div>
           </div>
 
           {/* Summary */}
-          <p className="mt-6 text-pretty text-base leading-relaxed text-muted">
+          <p className="mt-6 text-pretty leading-relaxed text-muted">
             {tech.summary}
           </p>
 
           {/* Production usage */}
-          <div className="mt-5 flex gap-3 rounded-2xl bg-surface-2/70 p-4 ring-1 ring-inset ring-border">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-1 to-brand-2 text-white">
+          <div className="mt-6 flex gap-3.5 rounded-2xl bg-surface-2 p-4 ring-1 ring-inset ring-border">
+            <span
+              aria-hidden
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-1 to-brand-2 text-accent-contrast"
+            >
               <Sparkles className="size-[18px]" />
             </span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                In production
-              </p>
-              <p className="mt-0.5 text-sm leading-relaxed">{tech.production}</p>
+              <p className="eyebrow">In production</p>
+              <p className="mt-1 text-sm leading-relaxed">{tech.production}</p>
             </div>
           </div>
 
           {/* Strengths */}
-          <div className="mt-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-              Key strengths
-            </p>
+          <div className="mt-7">
+            <p className="eyebrow">Key strengths</p>
             <motion.ul
-              className="mt-3 grid gap-2.5 sm:grid-cols-2"
+              className="mt-3.5 grid gap-2.5 sm:grid-cols-2"
               initial="hidden"
               animate="show"
               variants={{ show: { transition: { staggerChildren: 0.07 } } }}
@@ -169,7 +151,10 @@ function DetailPanel({
                   }}
                   className="flex items-start gap-2 text-sm"
                 >
-                  <Check className="mt-0.5 size-4 shrink-0 text-brand-2" />
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-accent-text"
+                    aria-hidden
+                  />
                   <span className="text-muted">{s}</span>
                 </motion.li>
               ))}
@@ -177,20 +162,21 @@ function DetailPanel({
           </div>
 
           {/* Related */}
-          <div className="mt-6 border-t border-border pt-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-              Related
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-7 border-t border-border pt-5">
+            <p className="eyebrow">Related</p>
+            <div className="mt-3.5 flex flex-wrap gap-2">
               {tech.related.map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => onSelect(r)}
-                  className="group inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:border-brand-2/40 hover:text-foreground"
+                  className="group inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-muted transition-colors duration-200 hover:border-border-strong hover:text-foreground"
                 >
                   {r}
-                  <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
                 </button>
               ))}
             </div>
@@ -206,38 +192,61 @@ export function Skills() {
   const tech = techByName[selected];
 
   return (
-    <section id="skills" className="relative container-page scroll-mt-24 py-24 sm:py-32">
-      {/* ambient glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-24 -z-10 size-[22rem] -translate-x-1/2 rounded-full bg-brand-2/10 blur-[70px] sm:size-[36rem] sm:blur-[130px]"
-      />
+    <section
+      id="skills"
+      aria-labelledby="skills-title"
+      /* `overflow-x: clip`, not `hidden`. The ambient halo below is 60rem
+         wide and centred, so between roughly 640px and 960px it hangs past
+         both edges of the viewport and pushed the document's scrollWidth out
+         — a horizontal scrollbar on tablets.
 
-      <SectionHeading
-        eyebrow="Technical Matrix"
-        title="Engineering expertise"
-        lead="Not percentages for their own sake — the technologies I use in production, and how I apply them on enterprise-scale work."
-      />
+         `hidden` would fix that too, but it turns the section into a scroll
+         container, which silently kills the `lg:sticky` detail panel inside
+         it. `clip` stops the overflow without creating one. (Same reasoning
+         as the `overflow-x: clip` on `body` in globals.css.) */
+      className="section overflow-x-clip"
+    >
+      <div className="container-page relative">
+        {/* ambient glow */}
+        <div
+          aria-hidden
+          className="bg-halo pointer-events-none absolute left-1/2 top-10 -z-10 h-[40rem] w-[60rem] -translate-x-1/2 opacity-60"
+        />
 
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        viewport={viewportOnce}
-        variants={{ show: { transition: { staggerChildren: 0.08 } } }}
-        className="mt-14 grid gap-5 lg:grid-cols-5 lg:items-start"
-      >
-        {/* Left: interactive domains */}
-        <motion.div variants={fadeUp} className="lg:col-span-2">
-          <DomainList selected={selected} onSelect={setSelected} />
+        <SectionHeading
+          id="skills-title"
+          eyebrow="Technical Matrix"
+          title="Engineering expertise"
+          lead="Not percentages for their own sake — the technologies I use in production, and how I apply them on enterprise-scale work."
+        />
+
+        {/* One short status message instead of `aria-live` on the whole
+            panel, which re-announced the heading, summary, every
+            strength and every related chip on each chip press. */}
+        <p aria-live="polite" className="sr-only">
+          Showing details for {tech.name}
+        </p>
+
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={viewportOnce}
+          variants={{ show: { transition: { staggerChildren: 0.08 } } }}
+          className="mt-16 grid gap-5 lg:grid-cols-5 lg:items-start"
+        >
+          {/* Left: interactive domains */}
+          <motion.div variants={fadeUp} className="lg:col-span-2">
+            <DomainList selected={selected} onSelect={setSelected} />
+          </motion.div>
+
+          {/* Right: detail panel (sticky on desktop) */}
+          <motion.div variants={fadeUp} className="lg:col-span-3">
+            <div className="lg:sticky lg:top-28">
+              <DetailPanel tech={tech} onSelect={setSelected} />
+            </div>
+          </motion.div>
         </motion.div>
-
-        {/* Right: detail panel (sticky on desktop) */}
-        <motion.div variants={fadeUp} className="lg:col-span-3">
-          <div className="lg:sticky lg:top-28">
-            <DetailPanel tech={tech} onSelect={setSelected} />
-          </div>
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }

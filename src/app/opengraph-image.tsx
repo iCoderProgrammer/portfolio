@@ -18,7 +18,7 @@ export default function OpengraphImage() {
           width: "100%",
           height: "100%",
           padding: "80px",
-          background: "#06060a",
+          background: "#090b12",
           fontFamily: "sans-serif",
           position: "relative",
         }}
@@ -32,7 +32,7 @@ export default function OpengraphImage() {
             width: 520,
             height: 520,
             borderRadius: 9999,
-            background: "#6366f1",
+            background: "#4c5fe0",
             opacity: 0.35,
             filter: "blur(120px)",
           }}
@@ -45,7 +45,7 @@ export default function OpengraphImage() {
             width: 520,
             height: 520,
             borderRadius: 9999,
-            background: "#ec4899",
+            background: "#ad3fc4",
             opacity: 0.3,
             filter: "blur(120px)",
           }}
@@ -61,7 +61,7 @@ export default function OpengraphImage() {
               width: 72,
               height: 72,
               borderRadius: 20,
-              background: "linear-gradient(135deg, #6366f1, #a855f7 55%, #ec4899)",
+              background: "linear-gradient(135deg, #4c5fe0, #804ad9 55%, #ad3fc4)",
               color: "#fff",
               fontSize: 44,
               fontWeight: 700,
@@ -69,7 +69,7 @@ export default function OpengraphImage() {
           >
             P
           </div>
-          <div style={{ color: "#9a9aae", fontSize: 30, fontWeight: 600 }}>
+          <div style={{ color: "#8d919a", fontSize: 30, fontWeight: 600 }}>
             {profile.role}
           </div>
         </div>
@@ -78,7 +78,7 @@ export default function OpengraphImage() {
           style={{
             display: "flex",
             marginTop: 40,
-            color: "#f3f3f8",
+            color: "#f5f7fa",
             fontSize: 96,
             fontWeight: 800,
             letterSpacing: -2,
@@ -92,7 +92,7 @@ export default function OpengraphImage() {
             display: "flex",
             marginTop: 24,
             maxWidth: 900,
-            color: "#c7c7d4",
+            color: "#b2b6bf",
             fontSize: 34,
             lineHeight: 1.35,
           }}

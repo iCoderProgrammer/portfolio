@@ -1,54 +1,82 @@
 "use client";
 
 import { motion } from "motion/react";
-import { fadeUp, viewportOnce } from "@/lib/motion";
+import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
- * Consistent section header: small eyebrow label, big gradient title,
- * optional lead paragraph. Centered by default.
+ * Consistent section header: eyebrow label, display title, optional lead.
+ *
+ * The eyebrow is a bare uppercase label with a short accent rule rather
+ * than the glass pill it used to be — ten identical glass pills down
+ * the page was a big part of why every section looked the same.
+ *
+ * `id` is required so the owning `<section>` can point at it with
+ * `aria-labelledby`, giving screen-reader users a real landmark name.
  */
 export function SectionHeading({
+  id,
   eyebrow,
   title,
   lead,
   align = "center",
   className,
 }: {
+  id: string;
   eyebrow: string;
   title: string;
   lead?: string;
   align?: "center" | "left";
   className?: string;
 }) {
+  const centered = align === "center";
   return (
     <motion.div
-      variants={fadeUp}
+      variants={staggerContainer(0.07)}
       initial="hidden"
       whileInView="show"
       viewport={viewportOnce}
       className={cn(
-        "flex flex-col gap-4",
-        align === "center" ? "items-center text-center" : "items-start text-left",
+        "flex flex-col",
+        centered ? "items-center text-center" : "items-start text-left",
         className,
       )}
     >
-      <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-muted">
-        <span className="size-1.5 rounded-full bg-brand-2" />
+      <motion.span
+        variants={fadeUp}
+        className="eyebrow inline-flex items-center gap-2.5"
+      >
+        <span
+          aria-hidden
+          className="h-px w-6 bg-gradient-to-r from-transparent to-brand-2"
+        />
         {eyebrow}
-      </span>
-      <h2 className="max-w-2xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+        {centered && (
+          <span
+            aria-hidden
+            className="h-px w-6 bg-gradient-to-l from-transparent to-brand-2"
+          />
+        )}
+      </motion.span>
+
+      <motion.h2
+        id={id}
+        variants={fadeUp}
+        className="mt-5 max-w-3xl text-balance text-h2 font-semibold"
+      >
         {title}
-      </h2>
+      </motion.h2>
+
       {lead && (
-        <p
+        <motion.p
+          variants={fadeUp}
           className={cn(
-            "max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg",
-            align === "center" ? "mx-auto" : "",
+            "mt-5 max-w-2xl text-pretty text-lead text-muted",
+            centered && "mx-auto",
           )}
         >
           {lead}
-        </p>
+        </motion.p>
       )}
     </motion.div>
   );

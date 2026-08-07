@@ -7,23 +7,21 @@ import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 
 /**
  * Circular progress ring drawn with SVG stroke-dashoffset so it animates
- * crisply on the GPU. Gradient stroke + soft glow, count-up center label.
+ * crisply on the GPU. Gradient stroke + soft glow, count-up centre label.
+ *
+ * The gradient stops read the brand tokens rather than taking hardcoded
+ * hex props, so the ring now re-tints with the theme — before, it kept
+ * its light-mode indigo/pink in dark mode.
  */
 export function RadialProgress({
   value,
   size = 72,
   stroke = 7,
-  from,
-  to,
-  glow,
   suffix = "%",
 }: {
   value: number;
   size?: number;
   stroke?: number;
-  from: string;
-  to: string;
-  glow: string;
   suffix?: string;
 }) {
   const id = useId();
@@ -34,11 +32,11 @@ export function RadialProgress({
 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
         <defs>
           <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={from} />
-            <stop offset="100%" stopColor={to} />
+            <stop offset="0%" stopColor="var(--brand-1)" />
+            <stop offset="100%" stopColor="var(--brand-3)" />
           </linearGradient>
         </defs>
         <circle
@@ -62,7 +60,10 @@ export function RadialProgress({
           whileInView={{ strokeDashoffset: offset }}
           viewport={viewportOnce}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          style={{ filter: `drop-shadow(0 0 5px rgba(${glow}, 0.55))` }}
+          style={{
+            filter:
+              "drop-shadow(0 0 5px color-mix(in oklab, var(--brand-2) 55%, transparent))",
+          }}
         />
       </svg>
       <span className="absolute inset-0 grid place-items-center text-sm font-bold tabular-nums">

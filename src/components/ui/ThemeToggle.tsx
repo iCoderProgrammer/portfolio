@@ -31,7 +31,7 @@ export function ThemeToggle() {
       type="button"
       aria-label="Toggle color theme"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="glass relative grid size-10 place-items-center overflow-hidden rounded-full text-foreground transition-transform duration-300 hover:scale-105 active:scale-95"
+      className="glass relative grid size-10 place-items-center overflow-hidden rounded-full text-foreground transition-[transform,border-color] duration-300 hover:scale-105 hover:border-border-strong active:scale-95"
     >
       <AnimatePresence mode="wait" initial={false}>
         {mounted && (

@@ -2,9 +2,13 @@
 
 import { motion } from "motion/react";
 import { ArrowRight, FileText, MapPin, FolderGit2, Briefcase } from "lucide-react";
-import { profile, socials } from "@/lib/data";
+import { profile } from "@/lib/data";
 import { staggerContainer, fadeUp, wordUp } from "@/lib/motion";
+import { useGsapEffect } from "@/lib/useGsapEffect";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { Button } from "@/components/ui/Button";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { HeroBackdrop } from "@/components/three/HeroBackdrop";
 
 /** Clip-masked word that slides up as part of a staggered headline reveal. */
 function Word({ children, className }: { children: string; className?: string }) {
@@ -18,136 +22,160 @@ function Word({ children, className }: { children: string; className?: string })
 }
 
 export function Hero() {
+  /* Scroll-linked exit. Motion drives the *entrance* (staggered, time-based);
+     GSAP drives the *departure* (scrubbed, scroll-based). They never touch the
+     same element: Motion owns the inner stagger container and its children,
+     GSAP owns the plain `[data-hero-parallax]` wrapper around them.
+
+     This is the one thing Motion cannot express well — `useScroll` + `useTransform`
+     would work but re-renders React on every scroll frame, where ScrollTrigger
+     writes the transform directly. */
+  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
+    gsap.to(scope.querySelector("[data-hero-parallax]"), {
+      yPercent: 14,
+      opacity: 0,
+      ease: "none",
+      scrollTrigger: {
+        trigger: scope,
+        start: "top top",
+        // Finish well before the hero fully leaves, so the copy is gone
+        // rather than half-faded when TechStack arrives.
+        end: "65% top",
+        scrub: 0.4,
+      },
+    });
+  });
+
   return (
     <section
+      ref={scopeRef}
       id="home"
-      className="relative flex min-h-svh items-center overflow-hidden pt-28 pb-32"
+      aria-labelledby="hero-title"
+      /* Two rows rather than one centred block with an absolutely
+         positioned cue: the cue now occupies real space, so it can
+         never collide with the CTA stack on a short viewport. That
+         removes the `[@media(max-height:780px)]` override this used
+         to need. */
+      className="relative grid min-h-svh grid-rows-[1fr_auto] overflow-hidden"
     >
-      {/* Ambient background */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-grid" />
-        <div className="animate-aurora absolute -left-40 top-0 size-[24rem] rounded-full bg-brand-1/25 blur-[60px] sm:size-[38rem] sm:blur-[110px]" />
-        <div className="animate-float absolute -right-32 top-24 size-[22rem] rounded-full bg-brand-3/20 blur-[60px] sm:size-[34rem] sm:blur-[120px]" />
-        <div className="animate-aurora absolute bottom-0 left-1/3 hidden size-[30rem] rounded-full bg-brand-4/20 blur-[120px] sm:block" />
+      <HeroBackdrop />
+
+      {/* Plain wrapper that exists purely so GSAP has an element to transform
+          which Motion does not also write to. It stretches into the `1fr`
+          grid row and centres the stagger container inside it. */}
+      <div data-hero-parallax className="flex items-center justify-center">
+        <motion.div
+          variants={staggerContainer(0.11, 0.1)}
+          initial="hidden"
+          animate="show"
+          className="container-page flex flex-col items-center justify-center py-28 text-center sm:py-32"
+        >
+          {/* Status badge */}
+          <motion.a
+            variants={fadeUp}
+            href="#experience"
+            className="glass group inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full py-1.5 pl-2 pr-4 text-[13px] font-medium transition-colors duration-300 hover:border-border-strong"
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-1 to-brand-2 px-2.5 py-1 text-xs font-semibold text-accent-contrast">
+              <Briefcase className="size-3.5" />
+              SDE II
+            </span>
+            <span className="text-muted">
+              Frontend Engineer{" "}
+              <span className="font-semibold text-foreground">
+                @ {profile.company.split(" ")[0]}
+              </span>
+            </span>
+            <ArrowRight className="size-3.5 shrink-0 text-subtle transition-transform duration-300 group-hover:translate-x-0.5" />
+          </motion.a>
+
+          <motion.h1
+            id="hero-title"
+            variants={staggerContainer(0.05, 0)}
+            className="mt-8 max-w-5xl text-balance text-display font-semibold"
+          >
+            <span className="flex flex-wrap justify-center gap-x-[0.26em]">
+              <Word>I&apos;m</Word>
+              <Word className="text-gradient">{profile.firstName}</Word>
+              <Word>—</Word>
+              <Word>I</Word>
+              <Word>build</Word>
+            </span>
+            <span className="mt-[0.08em] flex flex-wrap justify-center gap-x-[0.26em]">
+              <Word className="shine-text">scalable</Word>
+              <Word className="shine-text">web</Word>
+              <Word className="shine-text">products.</Word>
+            </span>
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp}
+            className="mt-7 max-w-2xl text-pretty text-lead text-muted"
+          >
+            {profile.headline}
+          </motion.p>
+
+          <motion.p
+            variants={fadeUp}
+            className="mt-4 inline-flex items-center gap-1.5 text-sm text-subtle"
+          >
+            <MapPin className="size-4 text-accent-text" aria-hidden />
+            {profile.location}
+          </motion.p>
+
+          {/* CTAs — one primary, one secondary, one ghost, so the eye has
+              an unambiguous order instead of three equal-weight buttons. */}
+          <motion.div
+            variants={fadeUp}
+            className="mt-10 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row"
+          >
+            <Magnetic className="w-full sm:w-auto">
+              <Button href="#projects" size="lg" className="w-full sm:w-auto">
+                <FolderGit2 className="size-4" />
+                View Projects
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Button>
+            </Magnetic>
+            <Button
+              href="#experience"
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              <Briefcase className="size-4" />
+              Experience
+            </Button>
+            <Button
+              href={profile.resumeUrl}
+              download
+              variant="ghost"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              <FileText className="size-4" />
+              Résumé
+            </Button>
+          </motion.div>
+
+          <motion.div variants={fadeUp} className="mt-10">
+            <SocialLinks size="md" className="justify-center" />
+          </motion.div>
+        </motion.div>
       </div>
 
-      <motion.div
-        variants={staggerContainer(0.12, 0.1)}
-        initial="hidden"
-        animate="show"
-        className="container-page flex flex-col items-center text-center"
-      >
-        <motion.a
-          variants={fadeUp}
-          href="#experience"
-          className="glass group inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-2xl py-1.5 pl-2 pr-4 text-center text-[13px] font-medium sm:rounded-full sm:text-sm"
-        >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-1 to-brand-2 px-2.5 py-1 text-xs font-semibold text-white">
-            <Briefcase className="size-3.5" />
-            SDE II
-          </span>
-          <span className="text-muted">
-            Frontend Engineer{" "}
-            <span className="text-foreground">@ {profile.company.split(" ")[0]}</span>
-          </span>
-          <ArrowRight className="size-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
-        </motion.a>
-
-        <motion.h1
-          variants={staggerContainer(0.05, 0)}
-          className="mt-8 max-w-4xl text-balance text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl"
-        >
-          <span className="flex flex-wrap justify-center gap-x-[0.28em]">
-            <Word>I&apos;m</Word>
-            <Word className="text-gradient">{profile.firstName}</Word>
-            <Word>—</Word>
-            <Word>I</Word>
-            <Word>build</Word>
-          </span>
-          <span className="mt-1 flex flex-wrap justify-center gap-x-[0.28em]">
-            <Word className="shine-text">scalable</Word>
-            <Word className="shine-text">web</Word>
-            <Word className="shine-text">products.</Word>
-          </span>
-        </motion.h1>
-
-        <motion.p
-          variants={fadeUp}
-          className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted sm:text-xl"
-        >
-          {profile.headline}
-        </motion.p>
-
-        <motion.div
-          variants={fadeUp}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted"
-        >
-          <MapPin className="size-4 text-brand-2" />
-          {profile.location}
-        </motion.div>
-
-        {/* CTAs */}
-        <motion.div
-          variants={fadeUp}
-          className="mt-9 flex flex-col items-center gap-3 sm:flex-row"
-        >
-          <Magnetic className="inline-block">
-            <a
-              href="#projects"
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-1 via-brand-2 to-brand-3 px-7 text-sm font-semibold text-white shadow-lg shadow-brand-2/30 transition-transform duration-300 hover:scale-105 active:scale-95"
-            >
-              <FolderGit2 className="size-4" />
-              View Projects
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </a>
-          </Magnetic>
-          <a
-            href="#experience"
-            className="glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-transform duration-300 hover:scale-105 active:scale-95"
-          >
-            <Briefcase className="size-4" />
-            Experience
-          </a>
-          <a
-            href={profile.resumeUrl}
-            download
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-muted transition-colors duration-300 hover:text-foreground"
-          >
-            <FileText className="size-4" />
-            Résumé
-          </a>
-        </motion.div>
-
-        {/* Socials */}
-        <motion.div variants={fadeUp} className="mt-10 flex items-center gap-3">
-          {socials.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              className="glass grid size-11 place-items-center rounded-full text-muted transition-all duration-300 hover:-translate-y-1 hover:text-foreground"
-            >
-              <s.icon className="size-5" />
-            </a>
-          ))}
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll cue — only when there's real vertical room, so it never
-          collides with the socials/CTA stack on short or zoomed viewports. */}
+      {/* Scroll cue — in flow, so it reserves its own space. */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="pointer-events-none absolute bottom-8 left-1/2 hidden -translate-x-1/2 sm:block [@media(max-height:780px)]:!hidden"
+        transition={{ delay: 1.2, duration: 0.6 }}
+        className="pointer-events-none hidden justify-center pb-8 sm:flex"
+        aria-hidden
       >
-        <div className="grid h-10 w-6 place-items-start justify-center rounded-full border border-border p-1.5">
+        <div className="grid h-10 w-6 place-items-start justify-center rounded-full border border-border-strong p-1.5">
           <motion.span
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            className="size-1.5 rounded-full bg-muted"
+            className="size-1.5 rounded-full bg-subtle"
           />
         </div>
       </motion.div>

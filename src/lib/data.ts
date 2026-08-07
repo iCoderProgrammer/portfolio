@@ -29,7 +29,7 @@ export const profile = {
   companyFull: "Jarvis Technology & Strategy Consulting Pvt. Ltd.",
   headline:
     "I engineer scalable, high-performance web applications for enterprise products — with a focus on clean frontend architecture and delightful user experiences.",
-  location: "Bengaluru, India",
+  location: "Delhi, India",
   email: "prem.gupta7474@gmail.com",
   resumeUrl: "/resume.pdf",
   bio: "Frontend-focused software engineer building enterprise-grade web applications at scale. I care about clean architecture, typed contracts, performance budgets, and interfaces that feel effortless. My work sits where product thinking meets engineering rigor — turning complex requirements into maintainable, production-ready systems.",
@@ -432,7 +432,7 @@ export const experiences: Experience[] = [
     role: "Software Development Engineer II — Frontend",
     company: "Jarvis Technology & Strategy Consulting",
     period: "2023 — Present",
-    location: "Bengaluru, India",
+    location: "Delhi, India",
     current: true,
     description:
       "Own frontend architecture for enterprise-scale web products, partnering with backend, product, design, and QA to ship production-ready applications.",
@@ -449,7 +449,7 @@ export const experiences: Experience[] = [
     role: "Frontend Engineer",
     company: "Orbit Digital",
     period: "2021 — 2023",
-    location: "Bengaluru, India",
+    location: "Delhi, India",
     description:
       "Built and scaled customer-facing dashboards and web apps for SaaS products used by thousands of daily users.",
     highlights: [
@@ -463,7 +463,7 @@ export const experiences: Experience[] = [
     role: "Frontend Developer",
     company: "Pixelworks",
     period: "2020 — 2021",
-    location: "Bengaluru, India",
+    location: "Delhi, India",
     description:
       "Engineered performant, accessible interfaces for early-stage product teams.",
     highlights: [

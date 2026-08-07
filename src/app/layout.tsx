@@ -5,7 +5,6 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
-import { ParticleField } from "@/components/ui/ParticleField";
 import { profile, socials } from "@/lib/data";
 import { siteUrl } from "@/lib/site";
 
@@ -59,9 +58,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // sRGB equivalents of the --background token in each theme.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#06060a" },
+    { media: "(prefers-color-scheme: light)", color: "#f9fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#090b12" },
   ],
 };
 
@@ -97,13 +97,22 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <ThemeProvider>
+          {/* Lets keyboard and screen-reader users jump the 7-item nav.
+              Visually hidden until it takes focus. */}
+          <a
+            href="#main"
+            className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-full focus-visible:bg-foreground focus-visible:px-5 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-background"
+          >
+            Skip to content
+          </a>
           <ScrollProgress />
-          <ParticleField />
           <Navbar />
-          <div className="relative z-10">
-            <main>{children}</main>
-            <Footer />
-          </div>
+          {/* The ambient field used to be a fixed full-page canvas mounted
+              here. It now lives inside the hero (see HeroBackdrop) — it was
+              only ever visible at the top of the page, but it repainted the
+              full viewport behind every section all the way down. */}
+          <main id="main">{children}</main>
+          <Footer />
         </ThemeProvider>
       </body>
     </html>

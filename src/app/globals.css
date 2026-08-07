@@ -3,70 +3,171 @@
 /* Enable class-based dark mode (next-themes toggles .dark on <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------------------------------------------------------------- *
+/* ================================================================== *
  *  Design tokens
- * ---------------------------------------------------------------- */
+ *
+ *  Colors are authored in OKLCH so lightness steps stay perceptually
+ *  even across both themes — a ramp that looks evenly spaced on dark
+ *  ground still looks evenly spaced when inverted.
+ *
+ *  Text has three levels everywhere:
+ *    --foreground  headings and primary copy
+ *    --muted       body paragraphs
+ *    --subtle      meta, captions, eyebrows
+ *  Previously every paragraph on the site used one muted grey, which
+ *  is what made the page read washed out and hierarchy-free.
+ * ================================================================== */
 :root {
-  --background: #f7f7fb;
-  --surface: #ffffff;
-  --surface-2: #f0f0f7;
-  --foreground: #0e0e14;
-  --muted: #5b5b6b;
-  --border: rgba(15, 15, 30, 0.08);
-  --ring: rgba(99, 102, 241, 0.5);
+  --background: oklch(0.984 0.003 268);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.963 0.005 268);
+  --surface-3: oklch(0.934 0.007 268);
 
-  --brand-1: #6366f1; /* indigo  */
-  --brand-2: #a855f7; /* violet  */
-  --brand-3: #ec4899; /* pink    */
-  --brand-4: #06b6d4; /* cyan    */
+  --foreground: oklch(0.205 0.018 268);
+  --muted: oklch(0.44 0.016 268); /* 7.4:1 on background */
+  --subtle: oklch(0.525 0.014 268); /* 5.1:1 on background */
 
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.5);
-  --shadow-color: 220 40% 45%;
+  --border: oklch(0.205 0.018 268 / 0.1);
+  --border-strong: oklch(0.205 0.018 268 / 0.17);
+
+  /* Accent ramp — one continuous indigo → violet → magenta sweep.
+     Deliberately no cyan stop: a fourth hue 90° away made every
+     gradient read as a novelty rainbow rather than a brand.
+     Lightness is set so white type on any stop clears 4.5:1. */
+  --brand-1: oklch(0.545 0.196 272);
+  --brand-2: oklch(0.548 0.208 296);
+  --brand-3: oklch(0.575 0.212 320);
+  --brand-4: oklch(0.62 0.13 212); /* support only — never in the main ramp */
+
+  --accent: var(--brand-2);
+  /* Foreground for a filled accent surface (buttons, badges). */
+  --accent-contrast: oklch(1 0 0);
+  /* Accent used as *text on a page surface*. Darker than --accent so
+     small accent labels clear AA; --accent stays vivid for fills. */
+  --accent-text: oklch(0.5 0.2 296); /* 6.6:1 on surface */
+
+  --focus: oklch(0.52 0.2 285);
+
+  /* Light-mode glass needs a real edge and a cast shadow — white on
+     near-white read as nothing at all before. */
+  --glass-bg: oklch(1 0 0 / 0.72);
+  --glass-border: oklch(0.205 0.018 268 / 0.09);
+  --glass-highlight: oklch(1 0 0 / 0.9);
+  --glass-shadow: 0 1px 2px oklch(0.205 0.05 268 / 0.04),
+    0 8px 24px -12px oklch(0.205 0.05 268 / 0.14);
+
+  --elev-1: 0 1px 2px oklch(0.2 0.04 268 / 0.05),
+    0 1px 3px oklch(0.2 0.04 268 / 0.04);
+  --elev-2: 0 2px 4px oklch(0.2 0.04 268 / 0.04),
+    0 12px 28px -12px oklch(0.2 0.04 268 / 0.14);
+  --elev-3: 0 4px 8px oklch(0.2 0.04 268 / 0.05),
+    0 28px 56px -20px oklch(0.2 0.04 268 / 0.2);
 }
 
 .dark {
-  --background: #06060a;
-  --surface: #0e0e16;
-  --surface-2: #14141f;
-  --foreground: #f3f3f8;
-  --muted: #9a9aae;
-  --border: rgba(255, 255, 255, 0.08);
-  --ring: rgba(129, 140, 248, 0.55);
+  --background: oklch(0.152 0.014 268);
+  --surface: oklch(0.191 0.016 268);
+  --surface-2: oklch(0.231 0.017 268);
+  --surface-3: oklch(0.275 0.019 268);
 
-  --glass-bg: rgba(20, 20, 31, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --shadow-color: 250 60% 3%;
+  --foreground: oklch(0.975 0.004 268);
+  --muted: oklch(0.775 0.014 268);
+  --subtle: oklch(0.655 0.015 268);
+
+  --border: oklch(1 0 0 / 0.09);
+  --border-strong: oklch(1 0 0 / 0.16);
+
+  /* Accents lift in lightness on dark ground so they hold the same
+     apparent contrast they have against a light background. */
+  --brand-1: oklch(0.712 0.168 274);
+  --brand-2: oklch(0.735 0.176 298);
+  --brand-3: oklch(0.762 0.178 322);
+  --brand-4: oklch(0.78 0.115 212);
+
+  --accent: var(--brand-2);
+  /* Dark ink, not white: on dark ground the accents are lifted, so
+     white-on-accent measured 2.5:1. Ink-on-accent measures 7.1–8.3:1. */
+  --accent-contrast: oklch(0.17 0.02 280);
+  /* On dark ground the accent is already light enough to read as text. */
+  --accent-text: var(--brand-2); /* 7.3:1 on surface */
+
+  --focus: oklch(0.8 0.15 292);
+
+  --glass-bg: oklch(0.231 0.017 268 / 0.6);
+  --glass-border: oklch(1 0 0 / 0.1);
+  --glass-highlight: oklch(1 0 0 / 0.14);
+  --glass-shadow: 0 1px 2px oklch(0 0 0 / 0.3),
+    0 12px 32px -16px oklch(0 0 0 / 0.6);
+
+  --elev-1: 0 1px 2px oklch(0 0 0 / 0.4);
+  --elev-2: 0 2px 6px oklch(0 0 0 / 0.35), 0 14px 32px -14px oklch(0 0 0 / 0.65);
+  --elev-3: 0 4px 10px oklch(0 0 0 / 0.4), 0 32px 64px -24px oklch(0 0 0 / 0.8);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-brand-1: var(--brand-1);
   --color-brand-2: var(--brand-2);
   --color-brand-3: var(--brand-3);
   --color-brand-4: var(--brand-4);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-text: var(--accent-text);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  --shadow-glow: 0 0 0 1px var(--border), 0 20px 60px -20px hsl(var(--shadow-color) / 0.35);
+  /* Fluid type. The viewport term does the work between the clamps, so
+     there is one scale instead of four breakpoint overrides per heading. */
+  --text-display: clamp(2.75rem, 1.05rem + 6.6vw, 6.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-h2: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+  --text-h2--line-height: 1.06;
+  --text-h2--letter-spacing: -0.028em;
+
+  --text-h3: clamp(1.3rem, 1.18rem + 0.5vw, 1.6rem);
+  --text-h3--line-height: 1.22;
+  --text-h3--letter-spacing: -0.018em;
+
+  --text-lead: clamp(1.0625rem, 0.99rem + 0.36vw, 1.25rem);
+  --text-lead--line-height: 1.6;
+
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+  --shadow-elev-3: var(--elev-3);
 }
 
-/* ---------------------------------------------------------------- *
+/* ================================================================== *
  *  Base
- * ---------------------------------------------------------------- */
-* {
+ * ================================================================== */
+
+/* Tailwind v4 preflight defaults border-color to currentColor; keep the
+   token as the project-wide default so `border` alone is never a
+   surprise inherited text color. */
+*,
+::before,
+::after {
   border-color: var(--border);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  /* Single source of truth for the sticky-header offset — sections no
+     longer each carry a hand-tuned scroll-mt. */
+  scroll-padding-top: 7rem;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -74,15 +175,42 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
-  overflow-x: hidden;
   font-feature-settings: "ss01", "cv01";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* `clip` rather than `hidden`: both stop sideways overflow, but
+     `hidden` turns the body into a scroll container and silently kills
+     `position: sticky` descendants (the skills detail panel). */
+  overflow-x: clip;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--brand-2) 35%, transparent);
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
   color: var(--foreground);
+}
+
+/* ---- Focus -------------------------------------------------------
+   One visible, consistent ring on every interactive element. Before
+   this, only form fields had any focus indicator, so the page could
+   not be navigated by keyboard at all (WCAG 2.4.7). Intentionally not
+   wrapped in :where() — it must outrank component classes.          */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Fields draw their ring against their own edge. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 1px;
 }
 
 /* Custom scrollbar */
@@ -94,16 +222,18 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--muted) 40%, transparent);
+  background: color-mix(in oklab, var(--subtle) 45%, transparent);
   border-radius: 999px;
   border: 2px solid var(--background);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--brand-2) 60%, transparent);
+  background: color-mix(in oklab, var(--accent) 65%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
@@ -111,98 +241,289 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------- *
- *  Reusable utilities
- * ---------------------------------------------------------------- */
+/* ================================================================== *
+ *  Layout utilities
+ * ================================================================== */
 @layer utilities {
   .container-page {
     width: 100%;
-    max-width: 80rem;
+    max-width: 78rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     .container-page {
       padding-inline: 2rem;
     }
   }
+  @media (min-width: 1536px) {
+    /* Ultra-wide: widen the frame a little instead of stranding the
+       content between two huge empty gutters. */
+    .container-page {
+      max-width: 86rem;
+      padding-inline: 3rem;
+    }
+  }
 
+  /* Vertical rhythm in three weights. A uniform py-32 on all ten
+     sections is what made the page read as a template. */
+  .section {
+    padding-block: clamp(4.5rem, 3rem + 6vw, 8rem);
+    scroll-margin-top: 7rem;
+  }
+  .section-sm {
+    padding-block: clamp(3rem, 2rem + 3.5vw, 5rem);
+    scroll-margin-top: 7rem;
+  }
+  .section-lg {
+    padding-block: clamp(6rem, 4rem + 8vw, 10.5rem);
+    scroll-margin-top: 7rem;
+  }
+
+  /* Divider that fades at both ends — a softer section break than a
+     full-bleed hairline. */
+  .rule-fade {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--border-strong) 20%,
+      var(--border-strong) 80%,
+      transparent
+    );
+  }
+}
+
+/* ================================================================== *
+ *  Surfaces
+ * ================================================================== */
+@layer utilities {
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  /* --- Card tiers --------------------------------------------------
+     Three weights, so a featured project no longer looks identical to
+     a certification chip.                                            */
+
+  /* Tier 1 — quiet container, no hover. Pure grouping device. */
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--elev-1);
+  }
+
+  /* Tier 2 — responds to the pointer. Anything scannable/actionable. */
+  .card-interactive {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--elev-1);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease;
+  }
+  .card-interactive:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    box-shadow: var(--elev-2);
+  }
+
+  /* Tier 3 — the hero of a grid. Gradient hairline via a two-layer
+     background clipped to border-box + padding-box, which keeps the
+     corner radius clean (a pseudo-element ring does not). */
+  .card-feature {
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: var(--radius-panel);
+    background-image: linear-gradient(var(--surface), var(--surface)),
+      linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--brand-1) 50%, transparent),
+        color-mix(in oklab, var(--brand-2) 32%, transparent) 45%,
+        var(--border-strong) 78%
+      );
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: var(--elev-2);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-feature:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--elev-3);
+  }
+
+  /* Large static content surface (skills detail, contact form). */
+  .panel {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--elev-2);
+  }
+}
+
+/* ================================================================== *
+ *  Text treatments
+ * ================================================================== */
+@layer utilities {
   .text-gradient {
     background: linear-gradient(
-      110deg,
+      100deg,
       var(--brand-1),
-      var(--brand-2) 40%,
-      var(--brand-3) 70%,
-      var(--brand-4)
+      var(--brand-2) 50%,
+      var(--brand-3)
     );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  .glass {
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
-    border: 1px solid var(--glass-border);
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--subtle);
   }
+}
 
-  /* Gradient border card */
-  .card-glow {
-    position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 1.25rem;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.4s ease, border-color 0.4s ease;
-  }
-  .card-glow:hover {
-    border-color: color-mix(in oklab, var(--brand-2) 40%, var(--border));
-    box-shadow: var(--shadow-glow);
-  }
-
+/* ================================================================== *
+ *  Ambient decoration
+ * ================================================================== */
+@layer utilities {
   .bg-grid {
     background-image: linear-gradient(
         to right,
-        color-mix(in oklab, var(--muted) 12%, transparent) 1px,
+        color-mix(in oklab, var(--subtle) 14%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in oklab, var(--muted) 12%, transparent) 1px,
+        color-mix(in oklab, var(--subtle) 14%, transparent) 1px,
         transparent 1px
       );
-    background-size: 3.5rem 3.5rem;
-    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 0%, #000 30%, transparent 75%);
-    mask-image: radial-gradient(ellipse 60% 60% at 50% 0%, #000 30%, transparent 75%);
+    background-size: 4rem 4rem;
+    -webkit-mask-image: radial-gradient(
+      ellipse 65% 55% at 50% 0%,
+      #000 25%,
+      transparent 75%
+    );
+    mask-image: radial-gradient(
+      ellipse 65% 55% at 50% 0%,
+      #000 25%,
+      transparent 75%
+    );
+  }
+
+  /* Mask for the hero WebGL layer.
+     An annulus, not a disc: fully transparent through the middle, opaque
+     around 60% out, fading again at the rim. Unmasked, the point-cloud orb
+     sat as a dense bright blob directly behind the headline and dropped its
+     contrast badly. Punching the centre out leaves only the orb's rim, so it
+     reads as an aura around the type rather than something competing with
+     it — and it costs nothing, since the fragments are discarded. */
+  .mask-hero-scene {
+    -webkit-mask-image: radial-gradient(
+      ellipse 62% 58% at 50% 46%,
+      transparent 16%,
+      #000 58%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 62% 58% at 50% 46%,
+      transparent 16%,
+      #000 58%,
+      transparent 100%
+    );
+  }
+
+  /* Soft ambient wash. Replaces the hard-edged blurred circles, which
+     banded visibly on wide-gamut displays. */
+  .bg-halo {
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in oklab, var(--brand-2) 20%, transparent),
+      transparent 70%
+    );
   }
 }
 
-/* ---------------------------------------------------------------- *
- *  Keyframe animations
- * ---------------------------------------------------------------- */
+/* ================================================================== *
+ *  Keyframes
+ * ================================================================== */
 @keyframes float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-24px) scale(1.04); }
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-24px) scale(1.04);
+  }
 }
 @keyframes aurora {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  33% { transform: translate(6%, -8%) rotate(60deg); }
-  66% { transform: translate(-6%, 6%) rotate(150deg); }
-  100% { transform: translate(0, 0) rotate(360deg); }
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(6%, -8%) rotate(60deg);
+  }
+  66% {
+    transform: translate(-6%, 6%) rotate(150deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(360deg);
+  }
 }
 @keyframes shine {
-  0% { background-position: 200% center; }
-  100% { background-position: -200% center; }
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
 }
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
-.animate-float { animation: float 9s ease-in-out infinite; }
-.animate-aurora { animation: aurora 24s linear infinite; }
-.animate-marquee { animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.animate-float {
+  animation: float 9s ease-in-out infinite;
+}
+.animate-aurora {
+  animation: aurora 24s linear infinite;
+}
+.animate-marquee {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.shine-text {
+  background: linear-gradient(
+    100deg,
+    var(--subtle) 0%,
+    var(--foreground) 45%,
+    var(--foreground) 55%,
+    var(--subtle) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
 
 /* On phones, continuously recompositing large blurred layers is costly on a
    throttled GPU/CPU. Freeze the ambient blob animations — they stay as static
@@ -219,19 +540,4 @@ body {
   .hero-word {
     transform: none !important;
   }
-}
-
-.shine-text {
-  background: linear-gradient(
-    100deg,
-    var(--muted) 0%,
-    var(--foreground) 45%,
-    var(--foreground) 55%,
-    var(--muted) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shine 6s linear infinite;
 }

@@ -1,181 +1,209 @@
-"use client";
-
-import { useRef } from "react";
-import { motion } from "motion/react";
 import { ArrowUpRight, ExternalLink, TrendingUp } from "lucide-react";
 import { GithubIcon } from "@/components/icons/brand";
 import { projects, type Project } from "@/lib/data";
-import { fadeUp } from "@/lib/motion";
 import { RevealGroup } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { ProjectCover } from "@/components/ui/ProjectCover";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
 
-function ProjectCard({ project }: { project: Project }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Subtle spotlight that follows the cursor across the card.
-  const onMove = (e: React.MouseEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <motion.article
-      variants={fadeUp}
-      ref={ref}
-      onMouseMove={onMove}
+    <SpotlightCard
       className={cn(
-        "card-glow group relative overflow-hidden p-6 sm:p-7",
-        project.featured ? "md:col-span-2" : "",
+        "group relative overflow-hidden",
+        /* Featured work gets the gradient-hairline tier and spans the
+           grid; everything else stays tier 2. Previously every project
+           and every certification shared one card style, so nothing
+           read as more important than anything else. */
+        project.featured ? "card-feature sm:col-span-2" : "card-interactive",
       )}
     >
-      {/* cursor spotlight */}
+      {/* Cover art. The frame clips at a fixed height; the art inside is
+          overscaled to 120% and is what GSAP drifts. Moving the art rather
+          than the frame keeps the card's own box static, so the parallax can
+          never nudge the grid — and the 10% of slack above and below means
+          the drift never exposes an edge. */}
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(400px circle at var(--mx) var(--my), color-mix(in oklab, var(--brand-2) 14%, transparent), transparent 60%)",
-        }}
-      />
-
-      <div className="relative flex items-start justify-between gap-4">
-        <span
-          className={cn(
-            "grid size-14 place-items-center rounded-2xl bg-gradient-to-br text-3xl shadow-lg",
-            project.gradient,
-          )}
-        >
-          {project.emoji}
-        </span>
-        <div className="flex gap-2">
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} repository`}
-              className="glass grid size-9 place-items-center rounded-full text-muted transition-colors hover:text-foreground"
-            >
-              <GithubIcon className="size-4" />
-            </a>
-          )}
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} live site`}
-              className="glass grid size-9 place-items-center rounded-full text-muted transition-colors hover:text-foreground"
-            >
-              <ExternalLink className="size-4" />
-            </a>
-          )}
+        className={cn(
+          "relative m-1.5 mb-0 overflow-hidden rounded-xl",
+          project.featured ? "h-44 sm:h-56" : "h-36",
+        )}
+      >
+        <div data-cover-art className="absolute inset-x-0 -top-[10%] h-[120%]">
+          <ProjectCover
+            title={project.title}
+            emoji={project.emoji}
+            gradient={project.gradient}
+            index={index}
+            className="h-full"
+          />
         </div>
       </div>
 
-      <div className="relative mt-5">
-        <h3 className="flex items-center gap-1.5 text-xl font-semibold">
-          {project.title}
-          {project.featured && (
-            <span className="rounded-full bg-brand-2/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-2">
-              Featured
-            </span>
-          )}
-        </h3>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+      <div className="relative p-6 pt-5 sm:p-8 sm:pt-6">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="flex flex-wrap items-center gap-2 text-h3 font-semibold">
+            {project.title}
+            {project.featured && (
+              <Tag tone="accent" className="text-[10px] uppercase tracking-wider">
+                Featured
+              </Tag>
+            )}
+          </h3>
+
+          <div className="flex shrink-0 gap-2">
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} repository`}
+                className="glass grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:border-border-strong hover:text-foreground"
+              >
+                <GithubIcon className="size-4" />
+              </a>
+            )}
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} live site`}
+                className="glass grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:border-border-strong hover:text-foreground"
+              >
+                <ExternalLink className="size-4" />
+              </a>
+            )}
+          </div>
+        </div>
+
+        <p className="mt-2.5 max-w-xl leading-relaxed text-muted">
           {project.description}
         </p>
 
         {/* Case-study detail */}
-        <dl className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+        <dl
+          className={cn(
+            "mt-5 grid gap-4 border-t border-border pt-5",
+            project.featured && "sm:grid-cols-2",
+          )}
+        >
           <div>
-            <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-2">
-              Problem
-            </dt>
-            <dd className="mt-1 text-sm leading-relaxed text-muted">
+            <dt className="eyebrow text-accent-text">Problem</dt>
+            <dd className="mt-1.5 text-sm leading-relaxed text-muted">
               {project.problem}
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-2">
-              My contribution
-            </dt>
-            <dd className="mt-1 text-sm leading-relaxed text-muted">
+            <dt className="eyebrow text-accent-text">My contribution</dt>
+            <dd className="mt-1.5 text-sm leading-relaxed text-muted">
               {project.contribution}
             </dd>
           </div>
         </dl>
 
         {/* Impact metrics */}
-        <div className="mt-4 flex flex-wrap gap-2">
+        <ul className="mt-5 flex flex-wrap gap-2">
           {project.metrics.map((m) => (
-            <span
-              key={m}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-2/10 px-3 py-1 text-xs font-semibold text-brand-2 ring-1 ring-inset ring-brand-2/20"
-            >
-              <TrendingUp className="size-3.5" />
-              {m}
-            </span>
+            <li key={m}>
+              <Tag tone="accent">
+                <TrendingUp className="size-3.5" aria-hidden />
+                {m}
+              </Tag>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        <ul className="mt-3 flex flex-wrap gap-1.5">
           {project.tags.map((t) => (
-            <span
-              key={t}
-              className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted"
-            >
-              {t}
-            </span>
+            <li key={t}>
+              <Tag>{t}</Tag>
+            </li>
           ))}
-        </div>
+        </ul>
 
         {project.liveUrl && (
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-2"
+            className="mt-6 inline-flex items-center gap-1 rounded-full text-sm font-semibold text-accent-text"
           >
             View case study
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </a>
         )}
       </div>
-    </motion.article>
+    </SpotlightCard>
   );
 }
 
 export function Projects() {
   return (
-    <section id="projects" className="container-page scroll-mt-24 py-24 sm:py-32">
-      <SectionHeading
-        eyebrow="Projects"
-        title="Engineering case studies"
-        lead="Production systems and platforms I've architected — the problem, my contribution, and the stack behind each."
-      />
+    <section id="projects" aria-labelledby="projects-title" className="section-lg">
+      {/* Two columns from `lg`, with the heading sticky beside the cards.
+          Every heading on the page was centred above its content, which gave
+          all ten sections the same silhouette. Anchoring this one to the side
+          — and letting it hold while four long case studies scroll past —
+          makes the page's most important section read differently from the
+          rest, and gives the reader a persistent label for what they are
+          looking at.
 
-      <RevealGroup className="mt-14 grid gap-4 md:grid-cols-2">
-        {projects.map((p) => (
-          <ProjectCard key={p.title} project={p} />
-        ))}
-      </RevealGroup>
+          `position: sticky` rather than a ScrollTrigger pin on purpose: the
+          browser does this on the compositor with no pin-spacer element and
+          no re-measure on resize. GSAP is worth its weight for scrubbed
+          motion, not for holding an element still. */}
+      <div className="container-page lg:grid lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-32">
+            <SectionHeading
+              id="projects-title"
+              eyebrow="Projects"
+              title="Engineering case studies"
+              lead="Production systems and platforms I've architected — the problem, my contribution, and the stack behind each."
+              align="left"
+            />
 
-      <div className="mt-10 flex justify-center">
-        <a
-          href="https://github.com/premjarvis"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform duration-300 hover:scale-105"
-        >
-          <GithubIcon className="size-4" />
-          More on GitHub
-          <ArrowUpRight className="size-4" />
-        </a>
+            <div className="mt-8 hidden lg:block">
+              <Button
+                href="https://github.com/premjarvis"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+              >
+                <GithubIcon className="size-4" />
+                More on GitHub
+                <ArrowUpRight className="size-4" aria-hidden />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <RevealGroup className="mt-12 grid gap-4 sm:grid-cols-2 lg:col-span-8 lg:mt-0">
+          {projects.map((p, i) => (
+            <ProjectCard key={p.title} project={p} index={i} />
+          ))}
+        </RevealGroup>
+
+        <div className="mt-10 flex justify-center lg:hidden">
+          <Button
+            href="https://github.com/premjarvis"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+            size="lg"
+          >
+            <GithubIcon className="size-4" />
+            More on GitHub
+            <ArrowUpRight className="size-4" aria-hidden />
+          </Button>
+        </div>
       </div>
     </section>
   );

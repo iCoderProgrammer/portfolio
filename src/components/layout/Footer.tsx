@@ -1,19 +1,24 @@
-"use client";
-
-import { motion } from "motion/react";
 import { ArrowUp } from "lucide-react";
-import { navLinks, profile, socials } from "@/lib/data";
+import { navLinks, profile } from "@/lib/data";
+import { SocialLinks } from "@/components/ui/SocialLinks";
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="relative mt-24 border-t border-border">
-      <div className="container-page flex flex-col gap-10 py-14">
+    <footer className="relative mt-16">
+      {/* Fading rule instead of a hard full-bleed border — a softer
+          handoff from the last section. */}
+      <div aria-hidden className="rule-fade container-page" />
+
+      <div className="container-page flex flex-col gap-12 py-16">
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           {/* Brand + blurb */}
           <div className="max-w-sm">
-            <a href="#home" className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-1 via-brand-2 to-brand-3 font-bold text-white">
+            <a href="#home" className="inline-flex items-center gap-2.5 rounded-full">
+              <span
+                aria-hidden
+                className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-1 via-brand-2 to-brand-3 font-bold text-accent-contrast"
+              >
                 {profile.firstName[0]}
               </span>
               <span className="text-lg font-semibold tracking-tight">
@@ -27,16 +32,16 @@ export function Footer() {
           </div>
 
           {/* Nav */}
-          <nav className="flex flex-col gap-3">
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+          <nav aria-labelledby="footer-nav" className="flex flex-col gap-3">
+            <h2 id="footer-nav" className="eyebrow">
               Navigate
-            </span>
-            <ul className="grid grid-cols-2 gap-x-8 gap-y-2">
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-10 gap-y-2.5">
               {navLinks.map((l) => (
                 <li key={l.href}>
                   <a
                     href={l.href}
-                    className="text-sm text-muted transition-colors hover:text-foreground"
+                    className="rounded text-sm text-muted transition-colors duration-200 hover:text-foreground"
                   >
                     {l.label}
                   </a>
@@ -47,38 +52,28 @@ export function Footer() {
 
           {/* Socials */}
           <div className="flex flex-col gap-3">
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-              Connect
-            </span>
-            <div className="flex gap-2.5">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="glass grid size-10 place-items-center rounded-full text-muted transition-all duration-300 hover:-translate-y-1 hover:text-foreground"
-                >
-                  <s.icon className="size-[18px]" />
-                </a>
-              ))}
-            </div>
+            <h2 className="eyebrow">Connect</h2>
+            <SocialLinks />
           </div>
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row">
-          <p className="text-sm text-muted">
-            © {year} {profile.name}. Crafted with Next.js & Motion.
+          <p className="text-sm text-subtle">
+            © {year} {profile.name}. Crafted with Next.js &amp; Motion.
           </p>
-          <motion.a
+          {/* Was a `motion.a` with a `whileHover` lift — one spring, and it
+              made the entire footer a Client Component. The same lift in CSS
+              costs nothing and lets the footer render on the server. */}
+          <a
             href="#home"
-            whileHover={{ y: -3 }}
-            className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
+            className="glass group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong"
           >
             Back to top
-            <ArrowUp className="size-4" />
-          </motion.a>
+            <ArrowUp
+              className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5"
+              aria-hidden
+            />
+          </a>
         </div>
       </div>
     </footer>
