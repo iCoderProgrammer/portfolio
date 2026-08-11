@@ -19,7 +19,7 @@ type GsapBundle = {
 let pending: Promise<GsapBundle> | null = null;
 
 /** True when the browser can and should run scroll-driven animation. */
-export function scrollFxEnabled() {
+function scrollFxEnabled() {
   if (typeof window === "undefined") return false;
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

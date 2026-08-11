@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, Clock, Sparkles, ArrowUpRight } from "lucide-react";
 import { techDomains, techByName, type Tech } from "@/lib/data";
-import { fadeUp, viewportOnce } from "@/lib/motion";
+import { easeOutExpo, fadeUp, viewportOnce } from "@/lib/motion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RadialProgress } from "@/components/ui/RadialProgress";
 import { IconTile } from "@/components/ui/IconTile";
@@ -89,7 +89,7 @@ function DetailPanel({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.35, ease: easeOutExpo }}
           className="relative"
         >
           {/* Header */}

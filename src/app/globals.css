@@ -48,6 +48,18 @@
 
   --focus: oklch(0.52 0.2 285);
 
+  /* The site's one easing curve. It was spelled out as a literal
+     `cubic-bezier(0.22, 1, 0.36, 1)` in four CSS rules and as the raw tuple
+     `[0.22, 1, 0.36, 1]` in five components, while `easeOutExpo` already
+     existed in lib/motion.ts and was imported by none of them. One value now,
+     mirrored by that export.
+
+     Declared here in `:root` rather than in `@theme inline`: an inline theme
+     substitutes its values into generated utilities and does not emit the
+     custom property, so `var(--ease-out-expo)` in the card rules below would
+     have resolved to nothing and silently fallen back to `ease`. */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Light-mode glass needs a real edge and a cast shadow — white on
      near-white read as nothing at all before. */
   --glass-bg: oklch(1 0 0 / 0.72);
@@ -326,8 +338,8 @@ select:focus-visible {
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     box-shadow: var(--elev-1);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transition: transform 0.4s var(--ease-out-expo),
+      box-shadow 0.4s var(--ease-out-expo),
       border-color 0.3s ease;
   }
   .card-interactive:hover {
@@ -353,8 +365,8 @@ select:focus-visible {
     background-origin: border-box;
     background-clip: padding-box, border-box;
     box-shadow: var(--elev-2);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.4s var(--ease-out-expo),
+      box-shadow 0.4s var(--ease-out-expo);
   }
   .card-feature:hover {
     transform: translateY(-3px);
@@ -508,6 +520,21 @@ select:focus-visible {
 }
 .animate-marquee {
   animation: marquee var(--marquee-duration, 40s) linear infinite;
+  /* Play state comes from a custom property, not from a utility class.
+     This rule is unlayered, and unlayered CSS outranks everything inside
+     `@layer utilities` — so a Tailwind `[animation-play-state:paused]` (or
+     `group-hover:[animation-play-state:paused]`) utility on the same element
+     lost to the `animation` shorthand here, which resets play-state to
+     `running`. The hover pause had therefore never worked, and the pause
+     button inherited the same defect. A variable sidesteps the cascade
+     entirely: nothing has to out-specify anything. */
+  animation-play-state: var(--marquee-state, running);
+}
+
+/* Pause on hover and while anything inside has keyboard focus. */
+.marquee-track:hover .animate-marquee,
+.marquee-track:focus-within .animate-marquee {
+  --marquee-state: paused;
 }
 
 .shine-text {

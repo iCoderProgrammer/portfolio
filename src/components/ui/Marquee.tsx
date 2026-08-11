@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 /**
  * Infinite marquee of pill labels. The row is duplicated so the
@@ -29,7 +28,7 @@ export function Marquee({
   return (
     <div className="relative mt-8">
       <div
-        className="group relative flex overflow-hidden"
+        className="marquee-track relative flex overflow-hidden"
         style={{
           maskImage:
             "linear-gradient(to right, transparent, #000 12%, #000 88%, transparent)",
@@ -38,13 +37,16 @@ export function Marquee({
         }}
       >
         <ul
-          className={cn(
-            "animate-marquee flex shrink-0 items-center gap-3 pr-3",
-            paused
-              ? "[animation-play-state:paused]"
-              : "group-hover:[animation-play-state:paused]",
-          )}
-          style={{ "--marquee-duration": duration } as React.CSSProperties}
+          className="animate-marquee flex shrink-0 items-center gap-3 pr-3"
+          style={
+            {
+              "--marquee-duration": duration,
+              // Inline, so the explicit control always wins over the
+              // hover rule — releasing the pointer must not resume a
+              // marquee the visitor deliberately paused.
+              ...(paused ? { "--marquee-state": "paused" } : null),
+            } as React.CSSProperties
+          }
         >
           {row.map((item, i) => (
             <li

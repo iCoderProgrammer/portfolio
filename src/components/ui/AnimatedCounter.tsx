@@ -8,6 +8,7 @@ import {
   useTransform,
   motion,
 } from "motion/react";
+import { easeOutExpo } from "@/lib/motion";
 
 /**
  * Counts up from 0 to `value` the first time it scrolls into view.
@@ -33,7 +34,7 @@ export function AnimatedCounter({
     if (!inView) return;
     const controls = animate(count, value, {
       duration: 1.6,
-      ease: [0.22, 1, 0.36, 1],
+      ease: easeOutExpo,
     });
     return () => controls.stop();
   }, [inView, value, count]);

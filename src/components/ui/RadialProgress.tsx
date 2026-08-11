@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { motion } from "motion/react";
-import { viewportOnce } from "@/lib/motion";
+import { easeOutExpo, viewportOnce } from "@/lib/motion";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 
 /**
@@ -59,7 +59,7 @@ export function RadialProgress({
           initial={{ strokeDashoffset: circ }}
           whileInView={{ strokeDashoffset: offset }}
           viewport={viewportOnce}
-          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.4, ease: easeOutExpo }}
           style={{
             filter:
               "drop-shadow(0 0 5px color-mix(in oklab, var(--brand-2) 55%, transparent))",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArrowUpRight, ExternalLink, TrendingUp } from "lucide-react";
 import { GithubIcon } from "@/components/icons/brand";
 import { projects, type Project } from "@/lib/data";
@@ -8,6 +9,30 @@ import { ProjectCover } from "@/components/ui/ProjectCover";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
+
+/** Small circular external link. The repo and live-site buttons carried an
+ *  identical 100-character class string; one component keeps them in sync. */
+function IconLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="glass grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:border-border-strong hover:text-foreground"
+    >
+      {children}
+    </a>
+  );
+}
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
@@ -56,26 +81,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
           <div className="flex shrink-0 gap-2">
             {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${project.title} repository`}
-                className="glass grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:border-border-strong hover:text-foreground"
-              >
+              <IconLink href={project.repoUrl} label={`${project.title} repository`}>
                 <GithubIcon className="size-4" />
-              </a>
+              </IconLink>
             )}
             {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${project.title} live site`}
-                className="glass grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:border-border-strong hover:text-foreground"
-              >
+              <IconLink href={project.liveUrl} label={`${project.title} live site`}>
                 <ExternalLink className="size-4" />
-              </a>
+              </IconLink>
             )}
           </div>
         </div>

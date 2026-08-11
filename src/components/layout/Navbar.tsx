@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Download } from "lucide-react";
 import { navLinks, profile } from "@/lib/data";
+import { easeOutExpo } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { buttonClass } from "@/components/ui/Button";
@@ -125,7 +126,7 @@ export function Navbar() {
           <motion.nav
             initial={{ y: -80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: easeOutExpo }}
             aria-label="Main"
             className={cn(
               "mt-3 flex items-center justify-between rounded-2xl px-3 transition-all duration-300 sm:mt-4 sm:px-4",
@@ -228,7 +229,7 @@ export function Navbar() {
                 initial={{ opacity: 0, y: -12, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -12, scale: 0.98 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.25, ease: easeOutExpo }}
                 className="container-page absolute inset-x-0 top-[4.5rem] lg:hidden"
               >
                 <div

@@ -5,6 +5,10 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { ContactForm } from "@/components/ui/ContactForm";
 
+/** Shared by the email and location rows, which had the same class string twice. */
+const contactIcon =
+  "glass grid size-10 shrink-0 place-items-center rounded-xl text-accent-text";
+
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="section-lg">
@@ -32,7 +36,7 @@ export function Contact() {
                 >
                   <span
                     aria-hidden
-                    className="glass grid size-10 shrink-0 place-items-center rounded-xl text-accent-text"
+                    className={contactIcon}
                   >
                     <Mail className="size-5" />
                   </span>
@@ -43,7 +47,7 @@ export function Contact() {
                 <p className="-mx-2 flex items-center gap-3 px-2 py-2 text-sm">
                   <span
                     aria-hidden
-                    className="glass grid size-10 shrink-0 place-items-center rounded-xl text-accent-text"
+                    className={contactIcon}
                   >
                     <MapPin className="size-5" />
                   </span>
