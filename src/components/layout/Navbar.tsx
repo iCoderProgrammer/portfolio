@@ -8,6 +8,7 @@ import { easeOutExpo } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { buttonClass } from "@/components/ui/Button";
+import { Magnetic } from "@/components/ui/Magnetic";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -129,32 +130,35 @@ export function Navbar() {
             transition={{ duration: 0.6, ease: easeOutExpo }}
             aria-label="Main"
             className={cn(
-              "mt-3 flex items-center justify-between rounded-2xl px-3 transition-all duration-300 sm:mt-4 sm:px-4",
-              scrolled ? "glass py-2" : "border border-transparent py-3",
+              "mt-3 flex items-center justify-between rounded-full px-4 py-2.5 transition-all duration-300 sm:mt-4 sm:px-5",
+              "glass border border-purple-500/20 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.3),0_0_20px_rgba(168,85,247,0.15)]",
             )}
           >
             {/* Brand */}
             <a
               href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                window.history.pushState(null, "", "#home");
+              }}
               className="group flex shrink-0 items-center gap-2.5 rounded-full"
               aria-label="Back to top"
             >
               <span
                 aria-hidden
-                className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-1 via-brand-2 to-brand-3 font-bold text-accent-contrast shadow-elev-2 transition-transform duration-300 group-hover:rotate-6"
+                className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-purple-600 via-violet-600 to-indigo-600 font-bold text-white shadow-[0_0_15px_rgba(168,85,247,0.4)] transition-transform duration-300 group-hover:rotate-6 text-sm"
               >
                 {profile.firstName[0]}
               </span>
-              <span className="text-base font-semibold tracking-tight">
+              <span className="text-base font-bold tracking-tight text-foreground">
                 {profile.firstName}
-                <span className="text-accent-text">.</span>
+                <span className="text-purple-500 dark:text-purple-400">.</span>
               </span>
             </a>
 
-            {/* Desktop links. Shown from `lg` rather than `xl` — at the old
-                breakpoint every 13" laptop and tablet fell back to the
-                hamburger drawer despite having room for the full bar. */}
-            <ul className="hidden items-center gap-0.5 lg:flex">
+            {/* Desktop links */}
+            <ul className="hidden items-center gap-1 lg:flex">
               {navLinks.map((link) => {
                 const isActive = active === link.href.slice(1);
                 return (
@@ -163,21 +167,21 @@ export function Navbar() {
                       href={link.href}
                       aria-current={isActive ? "true" : undefined}
                       className={cn(
-                        "relative block rounded-full px-3 py-2 text-[13px] font-medium transition-colors duration-200 xl:px-4 xl:text-sm",
+                        "relative flex flex-col items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 xl:px-4 xl:text-sm",
                         isActive
-                          ? "text-foreground"
+                          ? "font-semibold text-foreground"
                           : "text-muted hover:text-foreground",
                       )}
                     >
+                      {link.label}
                       {isActive && (
                         <motion.span
                           aria-hidden
-                          layoutId="nav-active"
-                          className="absolute inset-0 -z-10 rounded-full bg-surface-2"
+                          layoutId="nav-active-dot"
+                          className="absolute -bottom-1 size-1.5 rounded-full bg-purple-500 shadow-[0_0_10px_#c084fc]"
                           transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         />
                       )}
-                      {link.label}
                     </a>
                   </li>
                 );
@@ -185,19 +189,20 @@ export function Navbar() {
             </ul>
 
             {/* Actions */}
-            <div className="flex shrink-0 items-center gap-2">
-              <ThemeToggle />
-              <a
-                href={profile.resumeUrl}
-                download
-                className={cn(
-                  buttonClass({ variant: "secondary", size: "sm" }),
-                  "hidden sm:inline-flex",
-                )}
-              >
-                <Download className="size-4" />
-                Resume
-              </a>
+            <div className="flex shrink-0 items-center gap-2.5">
+              <Magnetic>
+                <ThemeToggle />
+              </Magnetic>
+              <Magnetic className="hidden sm:inline-flex">
+                <a
+                  href={profile.resumeUrl}
+                  download
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] active:scale-95"
+                >
+                  <Download className="size-3.5" />
+                  Resume
+                </a>
+              </Magnetic>
               <button
                 ref={toggleRef}
                 type="button"
@@ -205,7 +210,7 @@ export function Navbar() {
                 aria-expanded={open}
                 aria-controls="mobile-nav"
                 onClick={() => (open ? close() : setOpen(true))}
-                className="glass grid size-10 place-items-center rounded-full text-foreground transition-colors duration-300 hover:border-border-strong lg:hidden"
+                className="glass grid size-9 place-items-center rounded-full text-foreground transition-colors duration-300 hover:border-purple-400 lg:hidden"
               >
                 {open ? <X className="size-5" /> : <Menu className="size-5" />}
               </button>

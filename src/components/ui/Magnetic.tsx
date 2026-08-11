@@ -10,13 +10,12 @@ import {
 
 /**
  * Wraps a child and gently pulls it toward the cursor while hovered —
- * the classic Awwwards "magnetic" micro-interaction. Springs back on leave.
- * Disabled when the user prefers reduced motion.
+ * silky smooth Awwwards magnetic micro-interaction with tuned damping.
  */
 export function Magnetic({
   children,
   className,
-  strength = 0.4,
+  strength = 0.2,
 }: {
   children: ReactNode;
   className?: string;
@@ -26,8 +25,10 @@ export function Magnetic({
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
+
+  // Damped spring physics for liquid smooth motion
+  const sx = useSpring(x, { stiffness: 160, damping: 22, mass: 0.2 });
+  const sy = useSpring(y, { stiffness: 160, damping: 22, mass: 0.2 });
 
   const onMove = (e: React.MouseEvent) => {
     if (reduce || !ref.current) return;
@@ -35,6 +36,7 @@ export function Magnetic({
     x.set((e.clientX - (r.left + r.width / 2)) * strength);
     y.set((e.clientY - (r.top + r.height / 2)) * strength);
   };
+
   const reset = () => {
     x.set(0);
     y.set(0);
