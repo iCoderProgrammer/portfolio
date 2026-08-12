@@ -9,25 +9,14 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { Button } from "@/components/ui/Button";
 
 const field =
-  "w-full rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm " +
-  "transition-colors duration-200 placeholder:text-subtle " +
-  "hover:border-border-strong focus:border-brand-2";
+  "w-full rounded-xl border border-purple-500/20 bg-background/50 backdrop-blur-md px-4 py-3 text-sm " +
+  "text-foreground transition-all duration-300 placeholder:text-subtle " +
+  "hover:border-purple-400/50 focus:border-purple-500 focus:shadow-[0_0_20px_rgba(168,85,247,0.25)] focus:outline-none";
 
-/**
- * The mailto hand-off form. Split out of `Contact` so the surrounding
- * section — heading, address card, social row — can render on the server;
- * the controlled inputs are the only part that needs state.
- *
- * Behaviour is unchanged: there is no backend, so submitting composes a
- * message and opens the visitor's mail client.
- */
 export function ContactForm() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
 
-  // Return the button to its resting label. It used to latch on
-  // "Opening your mail app…" permanently, which read as a stuck state
-  // if the user came back to the page.
   useEffect(() => {
     if (!sent) return;
     const t = setTimeout(() => setSent(false), 4000);
@@ -36,7 +25,6 @@ export function ContactForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // No backend: hand the message off to the user's mail client.
     const subject = encodeURIComponent(`Portfolio inquiry from ${form.name}`);
     const body = encodeURIComponent(
       `${form.message}\n\n— ${form.name} (${form.email})`,
@@ -53,11 +41,11 @@ export function ContactForm() {
       initial="hidden"
       whileInView="show"
       viewport={viewportOnce}
-      className="panel flex flex-col gap-5 p-7 sm:p-8 lg:col-span-3"
+      className="glass rounded-3xl border border-purple-500/25 flex flex-col gap-5 p-7 sm:p-8 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)] lg:col-span-3"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <label htmlFor="name" className="text-sm font-medium">
+          <label htmlFor="name" className="text-sm font-medium text-foreground">
             Name
           </label>
           <input
@@ -72,7 +60,7 @@ export function ContactForm() {
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-sm font-medium">
+          <label htmlFor="email" className="text-sm font-medium text-foreground">
             Email
           </label>
           <input
@@ -90,7 +78,7 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="message" className="text-sm font-medium">
+        <label htmlFor="message" className="text-sm font-medium text-foreground">
           Message
         </label>
         <textarea
@@ -106,7 +94,11 @@ export function ContactForm() {
       </div>
 
       <Magnetic className="mt-1 self-start" strength={0.25}>
-        <Button type="submit" size="lg">
+        <Button
+          type="submit"
+          size="lg"
+          className="bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-[0_4px_20px_rgba(168,85,247,0.35)] hover:shadow-[0_8px_32px_rgba(168,85,247,0.65)]"
+        >
           {sent ? (
             <>
               <Check className="size-4" aria-hidden /> Opening your mail app…

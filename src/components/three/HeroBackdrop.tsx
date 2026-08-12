@@ -14,7 +14,8 @@ export function HeroBackdrop() {
   useEffect(() => {
     // Enable WebGL 3D scene on fine-pointer / capable devices
     if (window.matchMedia("(pointer: fine)").matches) {
-      setCanRenderWebGL(true);
+      const raf = requestAnimationFrame(() => setCanRenderWebGL(true));
+      return () => cancelAnimationFrame(raf);
     }
   }, []);
 

@@ -1,28 +1,57 @@
+"use client";
+
 import { profile } from "@/lib/data";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import { Magnetic } from "@/components/ui/Magnetic";
+import { AboutBackdrop } from "@/components/three/AboutBackdrop";
+import { useGsapEffect } from "@/lib/useGsapEffect";
 import { cn } from "@/lib/utils";
+import { Sparkles, Terminal, Rocket } from "lucide-react";
 
 const approach = [
   {
     title: "Product-minded",
     body: "I sweat the details users feel — motion, latency, empty states — not just the ones on the ticket.",
+    icon: Sparkles,
   },
   {
     title: "Architecture-first",
     body: "Clean boundaries, typed contracts, and code that the next engineer can read without a map.",
+    icon: Terminal,
   },
   {
     title: "Ship & iterate",
     body: "Bias for shipping. Measure, learn, and refine — momentum beats perfection every time.",
+    icon: Rocket,
   },
 ];
 
 export function About() {
+  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
+    gsap.fromTo(
+      scope.querySelectorAll("[data-about-card]"),
+      { y: 28, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.14,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: scope,
+          start: "top 78%",
+        },
+      }
+    );
+  });
+
   return (
-    <section id="about" aria-labelledby="about-title" className="section">
-      <div className="container-page">
+    <section ref={scopeRef} id="about" aria-labelledby="about-title" className="relative section-lg overflow-hidden">
+      <AboutBackdrop />
+
+      <div className="container-page relative z-10">
         <SectionHeading
           id="about-title"
           eyebrow="About"
@@ -30,30 +59,22 @@ export function About() {
           lead={profile.bio}
         />
 
-        {/* Stats. One divided strip rather than four separate boxes —
-            these are a single related set, and four bordered cards read
-            as four unrelated things. */}
-        <Reveal className="card mx-auto mt-16 max-w-4xl overflow-hidden">
+        {/* Stats Strip */}
+        <Reveal className="card glass mx-auto mt-14 max-w-4xl overflow-hidden rounded-3xl border border-purple-500/25 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.25)] transition-all duration-300 hover:border-purple-400/50 hover:shadow-[0_0_35px_rgba(168,85,247,0.2)]">
           <dl className="grid grid-cols-2 sm:grid-cols-4">
             {profile.stats.map((stat, i) => (
               <div
                 key={stat.label}
                 className={cn(
-                  /* `flex-col-reverse` renders the number above the
-                     label while keeping <dt> before <dd> in the DOM,
-                     which is both valid markup and the right reading
-                     order ("Years Experience, 4+"). */
-                  "flex flex-col-reverse items-center gap-1.5 px-4 py-7",
-                  /* 2×2 on mobile, 1×4 from sm — the seams differ per
-                     layout, so each cell picks its own. */
-                  i < 2 && "border-b border-border sm:border-b-0",
-                  i % 2 === 1 && "border-l border-border",
-                  i > 0 && "sm:border-l sm:border-border",
-                  i === 0 && "sm:border-l-0",
+                  "flex flex-col-reverse items-center gap-1.5 px-4 py-7 transition-colors duration-200 hover:bg-purple-500/10",
+                  i < 2 && "border-b border-purple-500/15 sm:border-b-0",
+                  i % 2 === 1 && "border-l border-purple-500/15",
+                  i > 0 && "sm:border-l sm:border-purple-500/15",
+                  i === 0 && "sm:border-l-0"
                 )}
               >
-                <dt className="eyebrow text-center">{stat.label}</dt>
-                <dd className="text-gradient text-4xl font-semibold tabular-nums sm:text-[2.75rem]">
+                <dt className="eyebrow text-center font-semibold text-muted">{stat.label}</dt>
+                <dd className="bg-gradient-to-r from-purple-400 via-violet-300 to-indigo-400 bg-clip-text text-4xl font-bold tracking-tight text-transparent tabular-nums sm:text-[2.75rem]">
                   <AnimatedCounter
                     value={stat.value}
                     suffix={stat.suffix}
@@ -65,19 +86,28 @@ export function About() {
           </dl>
         </Reveal>
 
-        {/* Approach */}
-        <RevealGroup className="mx-auto mt-6 grid max-w-5xl gap-4 md:grid-cols-3">
-          {approach.map((c) => (
-            /* Previously a <Reveal> wrapping a motion.div that carried
-               the same fadeUp variant and its own whileInView — the two
-               animations fought and the cards visibly jittered. One
-               motion element per card now, and it inherits its state
-               from the group rather than re-triggering. */
-            <RevealItem key={c.title} className="card-interactive p-6 sm:p-7">
-              <h3 className="text-lg font-semibold tracking-tight">{c.title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">{c.body}</p>
-            </RevealItem>
-          ))}
+        {/* Approach Cards */}
+        <RevealGroup className="mx-auto mt-7 grid max-w-5xl gap-5 md:grid-cols-3">
+          {approach.map((c) => {
+            const IconComp = c.icon;
+            return (
+              <RevealItem key={c.title} data-about-card className="h-full">
+                <Magnetic strength={0.15} className="h-full">
+                  <div className="glass group h-full rounded-2xl border border-purple-500/20 p-6 sm:p-7 backdrop-blur-2xl transition-all duration-300 hover:border-purple-400/60 hover:shadow-[0_10px_35px_rgba(168,85,247,0.25)] hover:-translate-y-1">
+                    <div className="flex items-center gap-3">
+                      <div className="grid size-9 place-items-center rounded-xl border border-purple-500/30 bg-purple-500/10 text-purple-400 transition-colors duration-300 group-hover:bg-purple-500/20 group-hover:text-purple-300">
+                        <IconComp className="size-4.5" />
+                      </div>
+                      <h3 className="text-lg font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-purple-300">
+                        {c.title}
+                      </h3>
+                    </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-muted">{c.body}</p>
+                  </div>
+                </Magnetic>
+              </RevealItem>
+            );
+          })}
         </RevealGroup>
       </div>
     </section>
