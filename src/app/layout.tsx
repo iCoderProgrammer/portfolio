@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
+import { LenisProvider } from "@/providers/lenis-provider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
@@ -97,22 +98,20 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <ThemeProvider>
-          {/* Lets keyboard and screen-reader users jump the 7-item nav.
-              Visually hidden until it takes focus. */}
-          <a
-            href="#main"
-            className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-full focus-visible:bg-foreground focus-visible:px-5 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-background"
-          >
-            Skip to content
-          </a>
-          <ScrollProgress />
-          <Navbar />
-          {/* The ambient field used to be a fixed full-page canvas mounted
-              here. It now lives inside the hero (see HeroBackdrop) — it was
-              only ever visible at the top of the page, but it repainted the
-              full viewport behind every section all the way down. */}
-          <main id="main">{children}</main>
-          <Footer />
+          <LenisProvider>
+            {/* Lets keyboard and screen-reader users jump the 7-item nav.
+                Visually hidden until it takes focus. */}
+            <a
+              href="#main"
+              className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-full focus-visible:bg-foreground focus-visible:px-5 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-background"
+            >
+              Skip to content
+            </a>
+            <ScrollProgress />
+            <Navbar />
+            <main id="main">{children}</main>
+            <Footer />
+          </LenisProvider>
         </ThemeProvider>
       </body>
     </html>

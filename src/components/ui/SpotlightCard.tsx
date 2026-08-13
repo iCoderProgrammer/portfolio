@@ -54,8 +54,27 @@ export function SpotlightCard({
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    el.style.setProperty("--mx", `${x}px`);
+    el.style.setProperty("--my", `${y}px`);
+
+    // Responsive 3D tilt micro-interaction (skip on coarse pointer/touch)
+    if (window.matchMedia("(pointer: fine)").matches) {
+      const centerX = r.width / 2;
+      const centerY = r.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -4;
+      const rotateY = ((x - centerX) / centerX) * 4;
+      el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+      el.style.transition = "transform 0.1s ease-out";
+    }
+  };
+
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+    el.style.transition = "transform 0.5s ease-out";
   };
 
   return (
@@ -63,6 +82,7 @@ export function SpotlightCard({
       ref={ref}
       variants={fadeUp}
       onMouseMove={onMove}
+      onMouseLeave={onLeave}
       className={className}
     >
       <div

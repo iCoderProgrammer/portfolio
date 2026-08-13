@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { buttonClass } from "@/components/ui/Button";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { useLenis } from "@/providers/lenis-provider";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -17,6 +18,7 @@ export function Navbar() {
   const drawerRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const { scrollTo } = useLenis();
 
   // Add glass once the user scrolls past the top of the page.
   //
