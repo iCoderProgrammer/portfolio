@@ -11,7 +11,6 @@ import { IconTile } from "@/components/ui/IconTile";
 import { Tag } from "@/components/ui/Tag";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SkillsBackdrop } from "@/components/three/SkillsBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 import { cn } from "@/lib/utils";
 
 function levelLabel(level: number) {
@@ -196,26 +195,8 @@ export function Skills() {
   const [selected, setSelected] = useState(techDomains[0].techs[0].name);
   const tech = techByName[selected];
 
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelector("[data-skills-grid]"),
-      { y: 30, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.9,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 75%",
-        },
-      }
-    );
-  });
-
   return (
     <section
-      ref={scopeRef}
       id="skills"
       aria-labelledby="skills-title"
       className="relative section overflow-x-clip"
@@ -235,7 +216,6 @@ export function Skills() {
         </p>
 
         <motion.div
-          data-skills-grid
           initial="hidden"
           whileInView="show"
           viewport={viewportOnce}

@@ -13,7 +13,15 @@ import { HeroBackdrop } from "@/components/three/HeroBackdrop";
 function Word({ children, className }: { children: string; className?: string }) {
   return (
     <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-      <motion.span variants={wordUp} className={`inline-block ${className ?? ""}`}>
+      {/* `hero-word` is the hook for the mobile rule in globals.css that
+          paints the headline immediately instead of sliding it up — the LCP
+          element should not wait on a reveal on a phone. The class had been
+          dropped from this element at some point, leaving that rule matching
+          nothing. */}
+      <motion.span
+        variants={wordUp}
+        className={`hero-word inline-block ${className ?? ""}`}
+      >
         {children}
       </motion.span>
     </span>

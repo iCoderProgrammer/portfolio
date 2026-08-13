@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+
+import { useWebGLEnabled } from "@/lib/useWebGLEnabled";
 
 // Dynamically load the Three.js 3D WebGL Canvas Scene
 const HeroScene = dynamic(() => import("./HeroScene"), {
@@ -9,20 +10,16 @@ const HeroScene = dynamic(() => import("./HeroScene"), {
 });
 
 export function HeroBackdrop() {
-  const [canRenderWebGL, setCanRenderWebGL] = useState(false);
-
-  useEffect(() => {
-    // Enable WebGL 3D scene on fine-pointer / capable devices
-    if (window.matchMedia("(pointer: fine)").matches) {
-      const raf = requestAnimationFrame(() => setCanRenderWebGL(true));
-      return () => cancelAnimationFrame(raf);
-    }
-  }, []);
+  const { ref, enabled } = useWebGLEnabled<HTMLDivElement>();
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
       {/* Dynamic 3D WebGL Three.js Scene: 3D Animated Circle/Orb, Rings & Particles */}
-      {canRenderWebGL && <HeroScene />}
+      {enabled && <HeroScene />}
 
       {/* Ambient Text Protection Gradient Masks */}
       <div className="absolute inset-y-0 left-0 w-full lg:w-3/5 bg-gradient-to-r from-background via-background/80 to-transparent" />

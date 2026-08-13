@@ -8,31 +8,13 @@ import { SocialLinks } from "@/components/ui/SocialLinks";
 import { ContactForm } from "@/components/ui/ContactForm";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ContactBackdrop } from "@/components/three/ContactBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 
 const contactIcon =
   "glass grid size-10 shrink-0 place-items-center rounded-xl text-purple-400 border border-purple-500/20";
 
 export function Contact() {
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelector("[data-contact-info]"),
-      { y: 30, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 75%",
-        },
-      }
-    );
-  });
-
   return (
-    <section ref={scopeRef} id="contact" aria-labelledby="contact-title" className="relative section-lg overflow-hidden">
+    <section id="contact" aria-labelledby="contact-title" className="relative section-lg overflow-hidden">
       <ContactBackdrop />
 
       <div className="container-page relative z-10">
@@ -47,7 +29,6 @@ export function Contact() {
           {/* Info card */}
           <Reveal className="h-full lg:col-span-2">
             <div
-              data-contact-info
               className="glass rounded-3xl border border-purple-500/25 flex flex-col justify-between gap-8 p-7 sm:p-8 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)] h-full"
             >
               <div>

@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
+import { useSplitReveal } from "@/lib/useSplitReveal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,6 +31,13 @@ export function SectionHeading({
   className?: string;
 }) {
   const centered = align === "center";
+  // The title reveals per line via SplitText rather than as one Motion block.
+  // Splitting it out of the stagger below is deliberate: layering a 110% line
+  // slide on top of a 28px block rise reads as two competing moves on one
+  // piece of text. The eyebrow and lead keep the shared `fadeUp` so the group
+  // still arrives as a unit.
+  const titleRef = useSplitReveal<HTMLHeadingElement>();
+
   return (
     <motion.div
       variants={staggerContainer(0.07)}
@@ -59,13 +67,13 @@ export function SectionHeading({
         )}
       </motion.span>
 
-      <motion.h2
+      <h2
         id={id}
-        variants={fadeUp}
+        ref={titleRef}
         className="mt-5 max-w-3xl text-balance text-h2 font-semibold"
       >
         {title}
-      </motion.h2>
+      </h2>
 
       {lead && (
         <motion.p

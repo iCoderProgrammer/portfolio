@@ -5,29 +5,10 @@ import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ServicesBackdrop } from "@/components/three/ServicesBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 
 export function Services() {
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelectorAll("[data-service-card]"),
-      { y: 35, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 75%",
-        },
-      }
-    );
-  });
-
   return (
-    <section ref={scopeRef} id="services" aria-labelledby="services-title" className="relative section overflow-clip">
+    <section id="services" aria-labelledby="services-title" className="relative section overflow-clip">
       <ServicesBackdrop />
 
       <div className="container-page relative z-10">
@@ -47,7 +28,6 @@ export function Services() {
             <RevealItem
               key={s.title}
               as="div"
-              data-service-card
               className="group relative"
             >
               <Magnetic strength={0.1}>

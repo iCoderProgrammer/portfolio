@@ -176,11 +176,21 @@
 }
 
 html {
-  scroll-behavior: smooth;
   /* Single source of truth for the sticky-header offset — sections no
-     longer each carry a hand-tuned scroll-mt. */
+     longer each carry a hand-tuned scroll-mt, and LenisProvider reads this
+     value back to offset its own programmatic scrolls by the same amount. */
   scroll-padding-top: 7rem;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Native smooth scrolling, but *only* when Lenis is not running.
+   Lenis adds `.lenis` to <html> while it owns the scroll, and the two
+   together fight: the browser animates toward an anchor at the same time
+   Lenis animates toward it, which is what made anchor jumps stutter and
+   sometimes stop short. With Lenis inactive — reduced motion, or before it
+   mounts — this is still the behaviour we want. */
+html:not(.lenis) {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -373,6 +383,28 @@ select:focus-visible {
     box-shadow: var(--elev-3);
   }
 
+  /* Pointer-tracked 3D tilt. The angles arrive as custom properties from
+     SpotlightCard's move handler, so JS writes three numbers and the
+     compositor does the rest — no inline transform strings, and no
+     `style.transition` rewritten on every pointer event.
+
+     Tailwind v4 emits `translate:` and `scale:` as their own properties
+     rather than folding them into `transform`, so a card can carry
+     `hover:-translate-y-1.5` and this tilt at the same time without either
+     overwriting the other. */
+  .card-tilt {
+    transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg)) scale3d(var(--tilt-scale, 1), var(--tilt-scale, 1), 1);
+    transition: transform var(--tilt-ease, 0.5s) ease-out;
+    transform-style: preserve-3d;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-tilt {
+      transform: none;
+    }
+  }
+
   /* Large static content surface (skills detail, contact form). */
   .panel {
     position: relative;
@@ -387,18 +419,6 @@ select:focus-visible {
  *  Text treatments
  * ================================================================== */
 @layer utilities {
-  .text-gradient {
-    background: linear-gradient(
-      100deg,
-      var(--brand-1),
-      var(--brand-2) 50%,
-      var(--brand-3)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
   .eyebrow {
     font-size: 0.75rem;
     font-weight: 600;
@@ -409,100 +429,8 @@ select:focus-visible {
 }
 
 /* ================================================================== *
- *  Ambient decoration
- * ================================================================== */
-@layer utilities {
-  .bg-grid {
-    background-image: linear-gradient(
-        to right,
-        color-mix(in oklab, var(--subtle) 14%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--subtle) 14%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 4rem 4rem;
-    -webkit-mask-image: radial-gradient(
-      ellipse 65% 55% at 50% 0%,
-      #000 25%,
-      transparent 75%
-    );
-    mask-image: radial-gradient(
-      ellipse 65% 55% at 50% 0%,
-      #000 25%,
-      transparent 75%
-    );
-  }
-
-  /* Mask for the hero WebGL layer.
-     An annulus, not a disc: fully transparent through the middle, opaque
-     around 60% out, fading again at the rim. Unmasked, the point-cloud orb
-     sat as a dense bright blob directly behind the headline and dropped its
-     contrast badly. Punching the centre out leaves only the orb's rim, so it
-     reads as an aura around the type rather than something competing with
-     it — and it costs nothing, since the fragments are discarded. */
-  .mask-hero-scene {
-    -webkit-mask-image: radial-gradient(
-      ellipse 62% 58% at 50% 46%,
-      transparent 16%,
-      #000 58%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      ellipse 62% 58% at 50% 46%,
-      transparent 16%,
-      #000 58%,
-      transparent 100%
-    );
-  }
-
-  /* Soft ambient wash. Replaces the hard-edged blurred circles, which
-     banded visibly on wide-gamut displays. */
-  .bg-halo {
-    background: radial-gradient(
-      ellipse at center,
-      color-mix(in oklab, var(--brand-2) 20%, transparent),
-      transparent 70%
-    );
-  }
-}
-
-/* ================================================================== *
  *  Keyframes
  * ================================================================== */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-24px) scale(1.04);
-  }
-}
-@keyframes aurora {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  33% {
-    transform: translate(6%, -8%) rotate(60deg);
-  }
-  66% {
-    transform: translate(-6%, 6%) rotate(150deg);
-  }
-  100% {
-    transform: translate(0, 0) rotate(360deg);
-  }
-}
-@keyframes shine {
-  0% {
-    background-position: 200% center;
-  }
-  100% {
-    background-position: -200% center;
-  }
-}
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -512,12 +440,6 @@ select:focus-visible {
   }
 }
 
-.animate-float {
-  animation: float 9s ease-in-out infinite;
-}
-.animate-aurora {
-  animation: aurora 24s linear infinite;
-}
 .animate-marquee {
   animation: marquee var(--marquee-duration, 40s) linear infinite;
   /* Play state comes from a custom property, not from a utility class.
@@ -537,30 +459,8 @@ select:focus-visible {
   --marquee-state: paused;
 }
 
-.shine-text {
-  background: linear-gradient(
-    100deg,
-    var(--subtle) 0%,
-    var(--foreground) 45%,
-    var(--foreground) 55%,
-    var(--subtle) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shine 6s linear infinite;
-}
 
-/* On phones, continuously recompositing large blurred layers is costly on a
-   throttled GPU/CPU. Freeze the ambient blob animations — they stay as static
-   gradients, so the look is preserved while paint work drops to near zero. */
 @media (max-width: 767px) {
-  .animate-float,
-  .animate-aurora,
-  .shine-text {
-    animation: none;
-  }
   /* Paint the hero heading immediately (overrides Motion's initial inline
      transform) so it isn't hidden behind the reveal — big LCP win on mobile.
      The reveal still plays on desktop. */

@@ -8,30 +8,11 @@ import { TimelineSpine } from "@/components/ui/TimelineSpine";
 import { Tag } from "@/components/ui/Tag";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ExperienceBackdrop } from "@/components/three/ExperienceBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 import { cn } from "@/lib/utils";
 
 export function Experience() {
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelectorAll("[data-exp-card]"),
-      { y: 32, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.18,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 75%",
-        },
-      }
-    );
-  });
-
   return (
-    <section ref={scopeRef} id="experience" aria-labelledby="experience-title" className="relative section-lg overflow-hidden">
+    <section id="experience" aria-labelledby="experience-title" className="relative section-lg overflow-hidden">
       <ExperienceBackdrop />
 
       <div className="container-page relative z-10">
@@ -46,12 +27,14 @@ export function Experience() {
         <div className="relative mx-auto mt-14 max-w-3xl">
           <TimelineSpine />
 
-          <RevealGroup as="ol" className="flex flex-col gap-7">
+          {/* A wider stagger than the site default: these reveal in step with
+              the spine filling beside them, so the eye travels down the
+              timeline rather than seeing four cards arrive at once. */}
+          <RevealGroup as="ol" stagger={0.14} className="flex flex-col gap-7">
             {experiences.map((exp) => (
               <RevealItem
                 key={`${exp.company}-${exp.period}`}
                 as="li"
-                data-exp-card
                 className="relative pl-14 sm:pl-16"
               >
                 {/* Node */}

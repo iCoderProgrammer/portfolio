@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import {
   AdditiveBlending,
   AmbientLight,
@@ -414,31 +413,25 @@ export default function HeroScene() {
       particleUniforms.uOpacity.value = currentPalette.opacity;
     }
 
-    // GSAP Pointer Dynamics
-    const pointer = { x: 0, y: 0 };
+    // Pointer dynamics.
+    //
+    // This used to spawn a GSAP tween per pointermove to ease two numbers,
+    // which meant a static `import gsap from "gsap"` at the top of the file —
+    // pulling the whole library into this chunk and defeating the lazy loader
+    // in lib/gsap.ts, which exists so that reduced-motion users never fetch
+    // GSAP at all. A frame-rate-independent lerp in the render loop below
+    // does the same job with no dependency and no tween churn.
+    const target = { x: 0, y: 0 };
     const eased = { x: 0, y: 0 };
 
     const onPointerMove = (e: PointerEvent) => {
-      const px = (e.clientX / window.innerWidth) * 2 - 1;
-      const py = -(e.clientY / window.innerHeight) * 2 + 1;
-      pointer.x = px;
-      pointer.y = py;
-
-      gsap.to(eased, {
-        x: px,
-        y: py,
-        duration: 1.4,
-        ease: "power3.out",
-      });
+      target.x = (e.clientX / window.innerWidth) * 2 - 1;
+      target.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
 
     const onPointerLeave = () => {
-      gsap.to(eased, {
-        x: 0,
-        y: 0,
-        duration: 1.8,
-        ease: "power3.out",
-      });
+      target.x = 0;
+      target.y = 0;
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -454,6 +447,13 @@ export default function HeroScene() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       elapsed += dt;
+
+      // Exponential smoothing toward the pointer. The `1 - e^(-k·dt)` form
+      // keeps the settle time identical on a 60 Hz and a 144 Hz display,
+      // which a plain `+= (target - current) * 0.05` does not.
+      const k = 1 - Math.exp(-2.6 * dt);
+      eased.x += (target.x - eased.x) * k;
+      eased.y += (target.y - eased.y) * k;
 
       // Smooth Camera inertia
       camera.position.x = eased.x * 0.55;
@@ -507,15 +507,24 @@ export default function HeroScene() {
     }
 
     let onScreen = true;
+    const syncRunning = () => {
+      if (onScreen && !document.hidden) start();
+      else stop();
+    };
+
     const visibility = new IntersectionObserver(
       ([entry]) => {
         onScreen = entry.isIntersecting;
-        if (onScreen && !document.hidden) start();
-        else stop();
+        syncRunning();
       },
       { threshold: 0 }
     );
     visibility.observe(host);
+
+    // The loop already consulted `document.hidden`, but nothing ever told it
+    // to re-check — so a tab backgrounded while the hero was on screen left
+    // the loop marked as running and it never restarted cleanly on return.
+    document.addEventListener("visibilitychange", syncRunning);
 
     const resizeObserver = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
@@ -545,6 +554,7 @@ export default function HeroScene() {
 
     return () => {
       stop();
+      document.removeEventListener("visibilitychange", syncRunning);
       visibility.disconnect();
       resizeObserver.disconnect();
       themeObserver.disconnect();

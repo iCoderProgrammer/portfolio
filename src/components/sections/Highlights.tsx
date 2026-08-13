@@ -7,7 +7,6 @@ import { IconTile } from "@/components/ui/IconTile";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { HighlightsBackdrop } from "@/components/three/HighlightsBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 import { cn } from "@/lib/utils";
 
 const SPANS = [
@@ -20,27 +19,8 @@ const SPANS = [
 ];
 
 export function Highlights() {
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelectorAll("[data-bento-tile]"),
-      { y: 35, opacity: 0, scale: 0.96 },
-      {
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 75%",
-        },
-      }
-    );
-  });
-
   return (
-    <section ref={scopeRef} id="highlights" aria-labelledby="highlights-title" className="relative section overflow-hidden">
+    <section id="highlights" aria-labelledby="highlights-title" className="relative section overflow-hidden">
       <HighlightsBackdrop />
 
       <div className="container-page relative z-10">
@@ -59,7 +39,6 @@ export function Highlights() {
               <RevealItem
                 key={h.title}
                 as="article"
-                data-bento-tile
                 className={cn("group overflow-hidden", span)}
               >
                 <Magnetic strength={0.1}>

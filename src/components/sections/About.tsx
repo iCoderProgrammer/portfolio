@@ -6,7 +6,6 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { AboutBackdrop } from "@/components/three/AboutBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 import { cn } from "@/lib/utils";
 import { Sparkles, Terminal, Rocket } from "lucide-react";
 
@@ -29,26 +28,8 @@ const approach = [
 ];
 
 export function About() {
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelectorAll("[data-about-card]"),
-      { y: 28, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.14,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 78%",
-        },
-      }
-    );
-  });
-
   return (
-    <section ref={scopeRef} id="about" aria-labelledby="about-title" className="relative section-lg overflow-hidden">
+    <section id="about" aria-labelledby="about-title" className="relative section-lg overflow-hidden">
       <AboutBackdrop />
 
       <div className="container-page relative z-10">
@@ -91,7 +72,7 @@ export function About() {
           {approach.map((c) => {
             const IconComp = c.icon;
             return (
-              <RevealItem key={c.title} data-about-card className="h-full">
+              <RevealItem key={c.title} className="h-full">
                 <Magnetic strength={0.15} className="h-full">
                   <div className="glass group h-full rounded-2xl border border-purple-500/20 p-6 sm:p-7 backdrop-blur-2xl transition-all duration-300 hover:border-purple-400/60 hover:shadow-[0_10px_35px_rgba(168,85,247,0.25)] hover:-translate-y-1">
                     <div className="flex items-center gap-3">

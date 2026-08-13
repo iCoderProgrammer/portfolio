@@ -18,7 +18,7 @@ export function Navbar() {
   const drawerRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const { scrollTo } = useLenis();
+  const { scrollTo, stop, start } = useLenis();
 
   // Add glass once the user scrolls past the top of the page.
   //
@@ -39,16 +39,30 @@ export function Navbar() {
   }, []);
 
   // Highlight the nav item for the section currently in view.
+  //
+  // The observer tracks a *set* rather than assigning from each entry as it
+  // arrives. The previous version only ever wrote `setActive` on the way in
+  // and never cleared, so once a section had been visited its dot stayed lit
+  // forever: scrolling back to the hero — which has no nav entry of its own —
+  // left "Contact" marked as the current section. Sections leaving the band
+  // now remove themselves, and with the set empty nothing is marked active.
   useEffect(() => {
     const ids = navLinks.map((l) => l.href.slice(1));
+    const inView = new Set<string>();
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id);
-        });
+        for (const e of entries) {
+          if (e.isIntersecting) inView.add(e.target.id);
+          else inView.delete(e.target.id);
+        }
+        // Two sections can share the band mid-transition; the earlier one in
+        // document order wins so the indicator never jumps backwards.
+        setActive(ids.find((id) => inView.has(id)) ?? "");
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
+
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
@@ -63,13 +77,21 @@ export function Navbar() {
     toggleRef.current?.focus();
   }, []);
 
-  // Lock body scroll while the mobile drawer is open.
+  // Lock scrolling while the mobile drawer is open.
+  //
+  // `overflow: hidden` alone was not enough. Lenis does not scroll the
+  // document by overflowing it — it listens for wheel and touch events and
+  // writes a transform — so the page carried on moving behind the open
+  // drawer. It has to be told to hold as well.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    stop();
     return () => {
       document.body.style.overflow = "";
+      start();
     };
-  }, [open]);
+  }, [open, stop, start]);
 
   // Escape to dismiss, and keep Tab inside the drawer while it's open.
   // Without this the drawer was a visual overlay only — focus walked
@@ -131,17 +153,32 @@ export function Navbar() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, ease: easeOutExpo }}
             aria-label="Main"
+            /* The bar condenses once the page moves: tighter padding, a
+               closer top margin, a real edge and shadow. At the top of the
+               hero it sits open and nearly frameless so it reads as part of
+               the page rather than a chrome bar bolted over it.
+
+               `scrolled` was already being computed by the sentinel observer
+               above but was not referenced by anything — the nav carried the
+               full glass treatment at every scroll position, so the observer
+               ran for a value nothing consumed. */
             className={cn(
-              "mt-3 flex items-center justify-between rounded-full px-4 py-2.5 transition-all duration-300 sm:mt-4 sm:px-5",
-              "glass border border-purple-500/20 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.3),0_0_20px_rgba(168,85,247,0.15)]",
+              "flex items-center justify-between rounded-full transition-all duration-300",
+              scrolled
+                ? "glass mt-2 border border-purple-500/20 px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.3),0_0_20px_rgba(168,85,247,0.15)] backdrop-blur-2xl sm:mt-3 sm:px-5"
+                : "mt-3 border border-transparent bg-transparent px-4 py-2.5 sm:mt-4 sm:px-5",
             )}
           >
             {/* Brand */}
             <a
               href="#home"
               onClick={(e) => {
+                // Go through Lenis, not `window.scrollTo`. Both used to fire
+                // — this handler *and* the provider's document-level anchor
+                // listener — so a native smooth scroll and a Lenis scroll
+                // raced each other to the top.
                 e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                scrollTo(0);
                 window.history.pushState(null, "", "#home");
               }}
               className="group flex shrink-0 items-center gap-2.5 rounded-full"

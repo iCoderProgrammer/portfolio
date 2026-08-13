@@ -1,19 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { motion } from "motion/react";
-import { fadeUp } from "@/lib/motion";
+import { useRef, type ReactNode } from "react";
 import { useGsapEffect } from "@/lib/useGsapEffect";
 
 /**
- * Project card shell. Owns the three things on a card that need the client:
- * the reveal, the cursor spotlight, and the cover-art parallax.
+ * Card shell that owns two pointer/scroll behaviours and nothing else:
+ * a cursor spotlight, a 3D tilt, and the cover-art parallax.
  *
- * Split out of `Projects` so the section itself can be a Server Component.
- * None of these behaviours need to know anything about the card's *content*,
- * so everything passed as `children` — headings, case-study copy, metric
- * tags, the inline-SVG cover — renders on the server and never enters the
- * client bundle.
+ * It deliberately does *not* animate itself into view. It used to be a
+ * `motion.article` carrying `fadeUp`, which meant Motion owned the element's
+ * `transform` — and then `onMouseMove` wrote a `perspective(...) rotate...`
+ * string straight to `style.transform` on top of it. The two took turns
+ * clobbering each other, so the tilt stuttered and a card could settle at the
+ * wrong offset. Reveals now belong to the `RevealItem` the caller wraps this
+ * in, leaving `transform` here uncontested.
  *
  * Spotlight position is written to CSS custom properties rather than React
  * state, so a mouse move repaints one gradient instead of re-rendering the
@@ -50,6 +50,11 @@ export function SpotlightCard({
     );
   });
 
+  // Resolved once on first move rather than on every event: `matchMedia` in a
+  // pointermove handler is a layout-thread call at 60–120 Hz for an answer
+  // that cannot change mid-gesture.
+  const tiltAllowed = useRef<boolean | null>(null);
+
   const onMove = (e: React.MouseEvent<HTMLElement>) => {
     const el = ref.current;
     if (!el) return;
@@ -59,31 +64,35 @@ export function SpotlightCard({
     el.style.setProperty("--mx", `${x}px`);
     el.style.setProperty("--my", `${y}px`);
 
-    // Responsive 3D tilt micro-interaction (skip on coarse pointer/touch)
-    if (window.matchMedia("(pointer: fine)").matches) {
-      const centerX = r.width / 2;
-      const centerY = r.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -4;
-      const rotateY = ((x - centerX) / centerX) * 4;
-      el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
-      el.style.transition = "transform 0.1s ease-out";
-    }
+    tiltAllowed.current ??=
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!tiltAllowed.current) return;
+
+    const rotateX = ((y - r.height / 2) / (r.height / 2)) * -4;
+    const rotateY = ((x - r.width / 2) / (r.width / 2)) * 4;
+    el.style.setProperty("--tilt-x", `${rotateX.toFixed(2)}deg`);
+    el.style.setProperty("--tilt-y", `${rotateY.toFixed(2)}deg`);
+    el.style.setProperty("--tilt-scale", "1.015");
+    el.style.setProperty("--tilt-ease", "0.1s");
   };
 
   const onLeave = () => {
     const el = ref.current;
     if (!el) return;
-    el.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-    el.style.transition = "transform 0.5s ease-out";
+    el.style.setProperty("--tilt-x", "0deg");
+    el.style.setProperty("--tilt-y", "0deg");
+    el.style.setProperty("--tilt-scale", "1");
+    // Slower on the way out, so releasing a card settles rather than snaps.
+    el.style.setProperty("--tilt-ease", "0.5s");
   };
 
   return (
-    <motion.article
+    <article
       ref={ref}
-      variants={fadeUp}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className={className}
+      className={`card-tilt ${className ?? ""}`}
     >
       <div
         aria-hidden
@@ -94,6 +103,6 @@ export function SpotlightCard({
         }}
       />
       {children}
-    </motion.article>
+    </article>
   );
 }

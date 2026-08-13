@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, ExternalLink, TrendingUp, AlertCircle, Sparkles } from "lucide-react";
 import { GithubIcon } from "@/components/icons/brand";
 import { projects, type Project } from "@/lib/data";
-import { RevealGroup } from "@/components/ui/Reveal";
+import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { ProjectCover } from "@/components/ui/ProjectCover";
@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ProjectsBackdrop } from "@/components/three/ProjectsBackdrop";
-import { useGsapEffect } from "@/lib/useGsapEffect";
 import { cn } from "@/lib/utils";
 
 function IconLink({
@@ -162,26 +161,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 export function Projects() {
-  const scopeRef = useGsapEffect<HTMLElement>(({ gsap }, scope) => {
-    gsap.fromTo(
-      scope.querySelectorAll("[data-project-card]"),
-      { y: 35, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: scope,
-          start: "top 75%",
-        },
-      }
-    );
-  });
-
   return (
-    <section ref={scopeRef} id="projects" aria-labelledby="projects-title" className="relative section-lg overflow-clip">
+    <section id="projects" aria-labelledby="projects-title" className="relative section-lg overflow-clip">
       <ProjectsBackdrop />
 
       <div className="container-page relative z-10 lg:grid lg:grid-cols-12 lg:gap-12">
@@ -213,11 +194,11 @@ export function Projects() {
           </div>
         </div>
 
-        <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:col-span-8 lg:mt-0">
+        <RevealGroup stagger={0.12} className="mt-12 grid gap-6 sm:grid-cols-2 lg:col-span-8 lg:mt-0">
           {projects.map((p, i) => (
-            <div key={p.title} data-project-card className={p.featured ? "sm:col-span-2" : ""}>
+            <RevealItem key={p.title} className={p.featured ? "sm:col-span-2" : ""}>
               <ProjectCard project={p} index={i} />
-            </div>
+            </RevealItem>
           ))}
         </RevealGroup>
 
